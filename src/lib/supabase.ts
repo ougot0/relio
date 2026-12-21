@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Valeurs publiques par défaut (clé « publishable » : la sécurité repose sur la RLS).
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://gvfmafzxrdugmsffaofe.supabase.co';
+const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr';
 export const isConfigured = Boolean(url && key);
 
 export const supabase = createClient(url ?? 'http://localhost:54321', key ?? 'missing', {
