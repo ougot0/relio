@@ -139,6 +139,9 @@ l'entreprise ; les employés ne paient rien.
 - À savoir pour les premiers tests : l'inscription envoie un e-mail de confirmation Supabase. Le lien redirige vers l'URL du site par défaut (localhost) et affiche une page d'erreur, mais le compte est bien confirmé : revenir dans l'app → « J'ai déjà un compte ». À corriger plus tard (Site URL / redirect `relio://` dans Supabase Auth, ou SMTP perso : l'envoi intégré de Supabase est limité à quelques e-mails par heure).
 - Ancienne attente (résolue) : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
+## 6 quater. Retours de l'utilisateur après test (liste en cours, à implémenter ensemble)
+1. Interface trop fade et trop noire : il faut plus de couleur et de vie.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
