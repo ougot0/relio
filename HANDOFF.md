@@ -128,6 +128,7 @@ l'entreprise ; les employés ne paient rien.
 - L'utilisateur est sur **PC (Windows)**. Testeur interne déjà ajouté dans TestFlight (« Aucun build disponible » pour l'instant).
 - Instructions données pour Windows : installer Node LTS et Git, puis dans l'Invite de commandes (cmd, pas PowerShell à cause du blocage des scripts) :
   `git clone` → `cd relio` → `git checkout claude/intelligent-keller-w6pvrf` → `npm install` → `npx eas-cli@latest login` → `npx eas-cli@latest init` → `npx eas-cli@latest build --platform ios --profile production --auto-submit`.
+- Version simplifiée donnée ensuite (l'utilisateur trouvait trop d'étapes) : installer Node, télécharger le ZIP de la branche, `cmd` dans le dossier, `npm install` puis `npx eas-cli build -p ios --profile production --auto-submit` (la connexion Expo et la création du projet sont demandées automatiquement). Pas de fichier .ipa à importer à la main : sans Mac, EAS compile et envoie à Apple.
 - **En attente** : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
 ## 7. Prochaines étapes (ordre conseillé)
