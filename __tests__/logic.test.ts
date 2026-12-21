@@ -131,3 +131,21 @@ describe('icônes pâtisserie', () => {
     for (const i of PASTRY_ICONS) expect(i.svg).toMatch(/^<svg[\s\S]*<\/svg>$/);
   });
 });
+
+import { monthStart, overtimeTotals } from '../src/lib/stock';
+describe('heures sup', () => {
+  it('calcule les bornes de mois', () => {
+    expect(monthStart(new Date(2026, 0, 15))).toBe('2026-01-01');
+    expect(monthStart(new Date(2026, 0, 15), -1)).toBe('2025-12-01');
+    expect(monthStart(new Date(2026, 11, 31), 1)).toBe('2027-01-01');
+  });
+  it('totalise par employé sans les refusées', () => {
+    const t = overtimeTotals([
+      { user_id: 'a', hours: 1.5, status: 'a_valider' },
+      { user_id: 'a', hours: 2, status: 'validee' },
+      { user_id: 'b', hours: 5, status: 'refusee' },
+      { user_id: 'b', hours: 1, status: 'validee' },
+    ]);
+    expect(t).toEqual([{ user_id: 'a', hours: 3.5, count: 2 }, { user_id: 'b', hours: 1, count: 1 }]);
+  });
+});

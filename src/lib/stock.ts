@@ -29,6 +29,27 @@ export interface LeaveRequest {
 }
 
 /** Lit un nombre saisi (virgule acceptée). */
+export type OvertimeStatus = 'a_valider' | 'validee' | 'refusee';
+export const OVERTIME_LABELS: Record<OvertimeStatus, string> = { a_valider: 'À valider', validee: 'Validée', refusee: 'Refusée' };
+export interface OvertimeEntry { id: string; user_id: string; work_date: string; hours: number; note: string; status: OvertimeStatus; created_at: string }
+
+/** Premier jour du mois (décalé de `offset` mois) au format AAAA-MM-JJ. */
+export function monthStart(d: Date, offset = 0): string {
+  const m = new Date(d.getFullYear(), d.getMonth() + offset, 1);
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+/** Total d'heures sup par employé (les refusées ne comptent pas), trié du plus grand au plus petit. */
+export function overtimeTotals(entries: Pick<OvertimeEntry, 'user_id' | 'hours' | 'status'>[]): { user_id: string; hours: number; count: number }[] {
+  const m = new Map<string, { user_id: string; hours: number; count: number }>();
+  for (const e of entries) {
+    if (e.status === 'refusee') continue;
+    const t = m.get(e.user_id) ?? { user_id: e.user_id, hours: 0, count: 0 };
+    t.hours += Number(e.hours); t.count += 1; m.set(e.user_id, t);
+  }
+  return [...m.values()].sort((a, b) => b.hours - a.hours);
+}
+
 export function parseNum(s: string): number | null {
   const n = Number(s.replace(/\s/g, '').replace(',', '.'));
   return s.trim() && Number.isFinite(n) ? n : null;

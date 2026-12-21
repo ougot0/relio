@@ -64,7 +64,7 @@ begin
   update stock_items set quantity = new.after, updated_at = now() where id = i.id;
   if new.after <= i.min_quantity and i.quantity > i.min_quantity then
     perform private.notify_ops(i.company_id, 'stock', 'Stock bas : ' || i.name,
-      'Reste ' || trim(to_char(new.after, 'FM999999990.###')) || ' ' || i.unit || ' (seuil ' || trim(to_char(i.min_quantity, 'FM999999990.###')) || ')', i.id);
+      'Reste ' || trim_scale(new.after)::text || ' ' || i.unit || ' (seuil ' || trim_scale(i.min_quantity)::text || ')', i.id);
   end if;
   return new;
 end $$;

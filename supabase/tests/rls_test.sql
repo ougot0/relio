@@ -231,6 +231,24 @@ select _check((select count(*) = 0 from suppliers) and (select count(*) = 0 from
   and (select count(*) = 0 from purchase_orders) and (select count(*) = 0 from time_entries) and (select count(*) = 0 from leave_requests), 'B isolé du stock et RH de A');
 select _fails($$insert into stock_movements (company_id, item_id, kind, quantity) select (select v::uuid from ctx where k='B'), (select v::uuid from ctx where k='farine'), 'sortie', 1$$, 'mouvement sur article d''une autre entreprise');
 select _fails($$select receive_purchase_order((select v::uuid from ctx where k='po'))$$, 'réception hors entreprise');
+-- Heures supplémentaires
+select _as('a0000000-0000-0000-0000-000000000002');
+insert into overtime_entries (company_id, work_date, hours, note, status) select v::uuid, date_trunc('month', current_date)::date - 3, 2.5, 'Inventaire', 'validee' from ctx where k='A';
+insert into overtime_entries (company_id, work_date, hours) select v::uuid, date_trunc('month', current_date)::date - 10, 1 from ctx where k='A';
+select _check((select count(*) = 2 and bool_and(status = 'a_valider') from overtime_entries), 'heures sup en attente de validation');
+update overtime_entries set status = 'validee';
+select _check((select bool_and(status = 'a_valider') from overtime_entries), 'employé ne valide pas ses heures sup');
+select _as('a0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 2 from overtime_entries), 'dirigeant voit les heures sup');
+update overtime_entries set status = 'validee' where hours = 1;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+select _check(private.overtime_monthly_digest() >= 1, 'récapitulatif mensuel');
+select _as('a0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 1 from notifications where kind = 'overtime' and body like '3.5 h%'), 'dirigeant reçoit le récap mensuel');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from overtime_entries) and (select count(*) = 0 from notifications where kind = 'overtime'), 'B isolé des heures sup de A');
+select _fails($$insert into overtime_entries (company_id, hours) select v::uuid, 2 from ctx where k='A'$$, 'heures sup chez une autre entreprise');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();

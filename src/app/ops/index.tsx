@@ -61,6 +61,7 @@ export default function Ops() {
       <Label>Équipe</Label>
       <Row icon="finger-print-outline" title="Pointage" subtitle="Arrivée, départ, heures de la semaine" onPress={() => router.push('/rh/pointage')} />
       <Row icon="airplane-outline" title="Congés et absences" subtitle="Demandes et validation" onPress={() => router.push('/rh/conges')} />
+      <Row icon="time-outline" title="Heures sup" subtitle="Noter ses heures, récap mensuel" onPress={() => router.push('/rh/heures-sup')} />
     </Screen>
   );
 }

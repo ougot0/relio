@@ -56,6 +56,7 @@ export default function Home() {
       <Title sub={company?.trades.map(tradeLabel).join(' · ') ?? ''}>Bonjour {profile?.first_name || ''}</Title>
 
       <Row icon="cube-outline" title="Stock" subtitle="Quantités, à recommander, commandes" onPress={() => router.push('/stock')} />
+      <Row icon="time-outline" title="Heures sup" subtitle="Noter mes heures supplémentaires" onPress={() => router.push('/rh/heures-sup')} />
       <Row icon="grid-outline" title="Opérations" subtitle="Températures, check-lists, DLC, planning, pointage, congés" onPress={() => router.push('/ops')} />
       <Label>Consignes récentes</Label>
       {data?.handovers.length ? data.handovers.map((h) => (

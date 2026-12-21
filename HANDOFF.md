@@ -230,6 +230,15 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Tests : RLS (stock, commandes, pointage, congés, isolation B) + unitaires (stock, conversions, emojis, icônes). Tout passe.
 - **À faire par l'utilisateur** : nouveau build (react-native-svg ajouté → build obligatoire) + redéploiement du site.
 
+## 6 octies. Heures sup (21/12/2026, toujours v1.1.0)
+- Demande : chacun note ses heures sup ; chaque mois le patron reçoit un message ; un endroit « Heures sup » montre toutes les heures avec dates, par employé.
+- Table `overtime_entries` (migration `20261221000900_overtime.sql`, appliquée en prod sous le nom `overtime`) : date, heures (0–24), note, statut à valider / validée / refusée. RLS : chacun voit les siennes, `ops_manage` (dirigeant + responsable) voit tout, valide/refuse ; l'employé peut supprimer tant que c'est « à valider ».
+- Récap mensuel : `private.overtime_monthly_digest()` → notification + push « Heures sup de <mois> » aux dirigeants/responsables. **pg_cron installé en prod**, job `relio-overtime-monthly` le 1er du mois à 7 h UTC.
+- Écran `src/app/rh/heures-sup.tsx` (Accueil → Heures sup, et Opérations → Équipe) : navigation par mois, totaux, ajout rapide (0,5/1/1,5/2/3 h), vue Équipe (à valider, total par employé dépliable avec chaque date), export CSV. Notification kind `overtime` → cet écran.
+- Correctif au passage : affichage des nombres dans les notifications « Stock bas » (`trim_scale`), appliqué en prod.
+- Pas d'outil Claude (MCP) pour les heures sup pour l'instant.
+- Nouveau build nécessaire (déjà obligatoire à cause de react-native-svg).
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
