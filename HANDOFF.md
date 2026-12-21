@@ -116,6 +116,17 @@ l'entreprise ; les employés ne paient rien.
 - Le profil « development » demanderait `expo-dev-client`, qui n'est pas installé. On passe donc directement par **production + TestFlight**.
 - **En attente** : le project ID EAS, à ajouter dans `app.json` → `extra.eas.projectId` ; savoir si l'utilisateur est sur Mac ou PC ; les éventuelles erreurs de build.
 
+## 6 ter. TestFlight (objectif de l'utilisateur)
+- L'utilisateur veut **TestFlight**, jamais Expo Go. Il a été clarifié que EAS sert seulement à **fabriquer et envoyer** l'app à Apple.
+- Parcours :
+  1. `eas build` puis `eas submit`.
+  2. App Store Connect → TestFlight : l'utilisateur s'ajoute en testeur interne (sans validation Apple).
+  3. Groupe externe avec **lien public** pour ses proches (vérification Apple sous 24 h environ).
+- La vérification Apple demandera un **compte de démonstration**, à créer dans Supabase avec une entreprise exemple.
+- **Le premier build doit être fait par l'utilisateur sur son ordinateur** : connexion Apple avec double authentification, et réseau Expo bloqué côté Claude.
+- Ensuite, Claude peut faire les builds et envois suivants depuis le cloud, si l'utilisateur fournit un jeton Expo (formulaire sécurisé `request_credential`, hôte api.expo.dev) et autorise les hôtes Expo dans l'environnement.
+- **En attente** : savoir s'il est sur Mac ou PC.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
