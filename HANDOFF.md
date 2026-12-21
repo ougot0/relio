@@ -125,7 +125,10 @@ l'entreprise ; les employés ne paient rien.
 - La vérification Apple demandera un **compte de démonstration**, à créer dans Supabase avec une entreprise exemple.
 - **Le premier build doit être fait par l'utilisateur sur son ordinateur** : connexion Apple avec double authentification, et réseau Expo bloqué côté Claude.
 - Ensuite, Claude peut faire les builds et envois suivants depuis le cloud, si l'utilisateur fournit un jeton Expo (formulaire sécurisé `request_credential`, hôte api.expo.dev) et autorise les hôtes Expo dans l'environnement.
-- **En attente** : savoir s'il est sur Mac ou PC.
+- L'utilisateur est sur **PC (Windows)**. Testeur interne déjà ajouté dans TestFlight (« Aucun build disponible » pour l'instant).
+- Instructions données pour Windows : installer Node LTS et Git, puis dans l'Invite de commandes (cmd, pas PowerShell à cause du blocage des scripts) :
+  `git clone` → `cd relio` → `git checkout claude/intelligent-keller-w6pvrf` → `npm install` → `npx eas-cli@latest login` → `npx eas-cli@latest init` → `npx eas-cli@latest build --platform ios --profile production --auto-submit`.
+- **En attente** : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
