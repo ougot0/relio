@@ -22,6 +22,7 @@ export interface LibraryContent {
   steps?: string[];
   checklist?: { label: string; done?: boolean }[];
   allergens?: string[];
+  emoji?: string;
   photos?: string[];
   attachments?: Attachment[];
 }

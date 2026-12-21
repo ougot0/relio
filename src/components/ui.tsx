@@ -94,15 +94,15 @@ export function Card({ children, onPress, style }: { children: ReactNode; onPres
   ) : <View style={s}>{children}</View>;
 }
 
-export function Row({ icon, title, subtitle, right, onPress, tint }: {
-  icon?: IconName; title: string; subtitle?: string; right?: ReactNode; onPress?: () => void; tint?: string;
+export function Row({ icon, leading, title, subtitle, right, onPress, tint }: {
+  icon?: IconName; leading?: ReactNode; title: string; subtitle?: string; right?: ReactNode; onPress?: () => void; tint?: string;
 }) {
   const c = useColors();
   return (
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-      {icon ? (
+      {leading ?? (icon ? (
         <View style={[styles.iconBox, { backgroundColor: c.soft }]}><Ionicons name={icon} size={20} color={tint ?? c.accent} /></View>
-      ) : null}
+      ) : null)}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: c.text }} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={{ fontSize: 14, color: c.muted }} numberOfLines={2}>{subtitle}</Text> : null}

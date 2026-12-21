@@ -55,6 +55,10 @@ const TOOLS = [
   { name: 'add_product', description: 'Ajoute un produit avec sa DLC (date limite de consommation).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), name: str('Produit'), dlc: str('DLC AAAA-MM-JJ'), lot: str('Lot'), quantity: str('Quantité'), origin: str('Origine / fournisseur') }, required: ['company_id', 'name', 'dlc'] } },
   { name: 'list_shifts', description: 'Planning de l\'équipe sur une période.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), from: str('Début ISO 8601'), to: str('Fin ISO 8601') }, required: ['company_id'] } },
   { name: 'create_shift', description: 'Planifie un service pour un membre (nécessite la permission planning).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), user_id: uuid('Membre'), starts_at: str('Début ISO 8601'), ends_at: str('Fin ISO 8601'), label: str('Libellé (ex. Matin, Pâtisserie)') }, required: ['company_id', 'user_id', 'starts_at', 'ends_at'] } },
+  { name: 'list_stock', description: 'Liste les produits en stock : quantité, unité, seuil d\'alerte, stock idéal, quantité à recommander, prix, fournisseur.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise') }, required: ['company_id'] } },
+  { name: 'add_stock_item', description: 'Ajoute un produit au stock (nécessite la permission de configuration). Prix facultatif.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), name: str('Produit'), unit: { type: 'string', enum: ['kg', 'g', 'L', 'cl', 'ml', 'pièce', 'carton', 'bouteille', 'sachet', 'boîte'] }, quantity: { type: 'number', description: 'Quantité en stock' }, min_quantity: { type: 'number', description: 'Seuil d\'alerte' }, par_quantity: { type: 'number', description: 'Stock idéal' }, price: { type: 'number', description: 'Prix par unité (€)' }, category: str('Catégorie') }, required: ['company_id', 'name'] } },
+  { name: 'stock_movement', description: 'Enregistre un mouvement de stock : entree (livraison), sortie (utilisation), perte, inventaire (quantité comptée).', inputSchema: { type: 'object', properties: { item_id: uuid('Produit'), kind: { type: 'string', enum: ['entree', 'sortie', 'perte', 'inventaire'] }, quantity: { type: 'number' }, note: str('Note') }, required: ['item_id', 'kind', 'quantity'] } },
+  { name: 'list_suppliers', description: 'Liste les fournisseurs (nom, contact, téléphone, e-mail).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise') }, required: ['company_id'] } },
 ];
 
 function content(a: Record<string, unknown>) {
@@ -159,6 +163,20 @@ async function call(db: SupabaseClient, uid: string, name: string, a: Record<str
       return must(db.from('shifts').select('id, user_id, starts_at, ends_at, label').eq('company_id', a.company_id).gte('starts_at', from).lte('starts_at', to).order('starts_at'));
     }
     case 'create_shift': return must(db.from('shifts').insert({ company_id: a.company_id, user_id: a.user_id, starts_at: a.starts_at, ends_at: a.ends_at, label: a.label ?? '' }).select('id').single());
+    case 'list_stock': {
+      const items = await must(db.from('stock_items').select('id, name, category, unit, quantity, min_quantity, par_quantity, price, supplier:suppliers(name)').eq('company_id', a.company_id).order('name')) as any[];
+      return items.map((i) => ({ ...i, to_order: i.par_quantity != null && i.par_quantity > 0 ? Math.max(i.par_quantity - i.quantity, 0) : (i.min_quantity > 0 && i.quantity <= i.min_quantity ? i.min_quantity * 2 - i.quantity : 0) }));
+    }
+    case 'add_stock_item': {
+      const it = await must(db.from('stock_items').insert({ company_id: a.company_id, name: a.name, unit: a.unit ?? 'kg', min_quantity: a.min_quantity ?? 0, par_quantity: a.par_quantity ?? null, price: a.price ?? null, category: a.category ?? '' }).select('id, name').single()) as any;
+      if (a.quantity) await must(db.from('stock_movements').insert({ company_id: a.company_id, item_id: it.id, kind: 'inventaire', quantity: a.quantity, note: 'Stock initial' }).select('id'));
+      return it;
+    }
+    case 'stock_movement': {
+      const it = await must(db.from('stock_items').select('company_id').eq('id', a.item_id).single()) as any;
+      return must(db.from('stock_movements').insert({ company_id: it.company_id, item_id: a.item_id, kind: a.kind, quantity: a.quantity, note: a.note ?? '' }).select('id, before, after').single());
+    }
+    case 'list_suppliers': return must(db.from('suppliers').select('id, name, contact, phone, email, notes').eq('company_id', a.company_id).order('name'));
     default: throw new Error(`Outil inconnu : ${name}`);
   }
 }
@@ -187,8 +205,8 @@ Deno.serve(async (req) => {
         return ok({
           protocolVersion: m.params?.protocolVersion ?? '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'Relio', version: '1.1.0' },
-          instructions: 'Relio : espace interne d\'une entreprise (recettes, fiches techniques, procédures, tâches, consignes, messagerie, opérations : températures, check-lists, DLC, planning). Commencez par list_companies pour connaître les entreprises et les clés de catégories. Rédigez en français.',
+          serverInfo: { name: 'Relio', version: '1.2.0' },
+          instructions: 'Relio : espace interne d\'une entreprise (recettes, fiches techniques, procédures, tâches, consignes, messagerie, opérations : températures, check-lists, DLC, planning, stock et fournisseurs). Commencez par list_companies pour connaître les entreprises et les clés de catégories. Rédigez en français.',
         });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: TOOLS });

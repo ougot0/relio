@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { scaleQuantity } from '../lib/ops';
+import { fmtEuro, ingredientCost, matchStock, parseNum, type StockItem } from '../lib/stock';
 import { useColors } from '../theme';
 import type { LibraryContent } from '../types';
 import { FileLink, RemoteImage } from './Attachments';
@@ -20,10 +21,16 @@ function fieldLink(k: string, v: string): string | null {
 }
 
 /** Affichage en lecture d'une fiche (utilisé aussi pour les anciennes versions). */
-export function ItemView({ content }: { content: LibraryContent }) {
+export function ItemView({ content, stock }: { content: LibraryContent; stock?: Pick<StockItem, 'name' | 'unit' | 'price'>[] }) {
   const c = useColors();
   const [done, setDone] = useState<Record<number, boolean>>({});
   const [factor, setFactor] = useState(1);
+  const costs = (content.ingredients ?? []).map((i) => {
+    const q = parseNum(i.qty);
+    return stock?.length && q != null ? ingredientCost(String(q * factor), i.unit, matchStock(i.name, stock)) : null;
+  });
+  const priced = costs.filter((x): x is number => x != null);
+  const total = priced.reduce((s, x) => s + x, 0);
   return (
     <>
       {content.text ? <Card><Body>{content.text}</Body></Card> : null}
@@ -48,9 +55,17 @@ export function ItemView({ content }: { content: LibraryContent }) {
             {content.ingredients.map((i, k) => (
               <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ color: c.text }}>{i.name}</Text>
-                <Text style={{ color: c.text, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{scaleQuantity(i.qty, factor)} {i.unit}</Text>
+                <Text style={{ color: c.text, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                  {scaleQuantity(i.qty, factor)} {i.unit}{costs[k] != null ? <Text style={{ color: c.muted, fontWeight: '400' }}>  ·  {fmtEuro(costs[k]!)}</Text> : null}
+                </Text>
               </View>
             ))}
+          {priced.length ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: c.border, paddingTop: 8 }}>
+                <Text style={{ color: c.muted }}>Coût de revient estimé{priced.length < costs.length ? ` (${priced.length}/${costs.length} ingrédients)` : ''}</Text>
+                <Text style={{ color: c.text, fontWeight: '700' }}>{fmtEuro(total)}</Text>
+              </View>
+            ) : null}
           </Card>
         </>
       ) : null}

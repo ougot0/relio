@@ -4,11 +4,13 @@ import { Alert, View } from 'react-native';
 import { shareItemPdf } from '../../lib/pdf';
 import { ItemView } from '../../components/ItemView';
 import { Ionicons } from '@expo/vector-icons';
+import { ProductEmoji } from '../../components/EmojiPicker';
 import { Body, Button, Card, Empty, HeaderButton, Loading, Screen, Title } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
 import type { LibraryItem } from '../../types';
+import type { StockItem } from '../../lib/stock';
 import { useColors } from '../../theme';
 
 export default function ItemScreen() {
@@ -18,6 +20,11 @@ export default function ItemScreen() {
     const { data } = await supabase.from('library_items').select('*').eq('id', id).maybeSingle();
     return data as LibraryItem | null;
   }, ['library_items'], company?.id, [id]);
+
+  const { data: stock } = useLive(async () => {
+    const { data } = await supabase.from('stock_items').select('name, unit, price').eq('company_id', company!.id).not('price', 'is', null);
+    return (data ?? []) as Pick<StockItem, 'name' | 'unit' | 'price'>[];
+  }, ['stock_items'], company?.id);
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const c = useColors();
@@ -49,7 +56,10 @@ export default function ItemScreen() {
           {can('library_restore') ? <HeaderButton icon="trash-outline" label="Supprimer" onPress={remove} /> : null}
         </View>
       ) }} />
-      <Title sub={categoryLabel(item.category)}>{item.title}</Title>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <ProductEmoji emoji={item.content.emoji} name={item.title} size={56} />
+        <View style={{ flex: 1 }}><Title sub={categoryLabel(item.category)}>{item.title}</Title></View>
+      </View>
       <Card onPress={() => router.push({ pathname: '/item/history', params: { id: item.id } })}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
         <Ionicons name={item.version > 1 ? 'create-outline' : 'sparkles-outline'} size={18} color={c.gold} />
@@ -69,7 +79,7 @@ export default function ItemScreen() {
         ) : null}
         <View style={{ flex: 1 }}><Button variant="secondary" icon="document-outline" title="PDF" onPress={pdf} loading={pdfBusy} /></View>
       </View>
-      <ItemView content={item.content} />
+      <ItemView content={item.content} stock={stock ?? undefined} />
     </Screen>
   );
 }

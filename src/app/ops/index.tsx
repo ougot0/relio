@@ -56,6 +56,11 @@ export default function Ops() {
       ) : null}
       <Row icon="calendar-outline" title="Planning de l'équipe" subtitle="Créneaux, et synchronisation avec votre calendrier"
         onPress={() => router.push('/ops/planning')} />
+      <Label>Stock</Label>
+      <Row icon="cube-outline" title="Stock et commandes" subtitle="Produits, quantités, à recommander, fournisseurs" onPress={() => router.push('/stock')} />
+      <Label>Équipe</Label>
+      <Row icon="finger-print-outline" title="Pointage" subtitle="Arrivée, départ, heures de la semaine" onPress={() => router.push('/rh/pointage')} />
+      <Row icon="airplane-outline" title="Congés et absences" subtitle="Demandes et validation" onPress={() => router.push('/rh/conges')} />
     </Screen>
   );
 }

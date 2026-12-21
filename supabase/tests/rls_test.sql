@@ -192,6 +192,45 @@ select _check((select count(*) = 0 from equipments) and (select count(*) = 0 fro
   and (select count(*) = 0 from checklist_checks) and (select count(*) = 0 from products) and (select count(*) = 0 from shifts), 'B isolé des opérations de A');
 select _fails($$insert into temperature_logs (company_id, equipment_id, value) select (select v::uuid from ctx where k='B'), (select v::uuid from ctx where k='eq'), 3$$, 'relevé sur équipement d''une autre entreprise');
 select _fails($$insert into products (company_id, name, dlc) select v::uuid, 'Intrus', current_date from ctx where k='A'$$, 'DLC chez une autre entreprise');
+-- Stock, commandes, pointage, congés
+select _as('a0000000-0000-0000-0000-000000000001');
+with x as (insert into suppliers (company_id, name, email) select v::uuid, 'Grossiste Lumière', 'cmd@grossiste.fr' from ctx where k='A' returning id) insert into ctx select 'sup', id from x;
+with x as (insert into stock_items (company_id, name, unit, quantity, min_quantity, par_quantity, price, supplier_id)
+  select v::uuid, 'Farine T55', 'kg', 20, 5, 25, 0.9, (select v::uuid from ctx where k='sup') from ctx where k='A' returning id) insert into ctx select 'farine', id from x;
+select _as('a0000000-0000-0000-0000-000000000002');
+select _fails($$insert into stock_items (company_id, name) select v::uuid, 'x' from ctx where k='A'$$, 'employé ne crée pas d''article');
+insert into stock_movements (company_id, item_id, kind, quantity) select (select v::uuid from ctx where k='A'), (select v::uuid from ctx where k='farine'), 'sortie', 16;
+select _check((select quantity = 4 from stock_items where id = (select v::uuid from ctx where k='farine')), 'sortie de stock appliquée');
+update stock_items set quantity = 100;
+select _check((select quantity = 4 from stock_items where id = (select v::uuid from ctx where k='farine')), 'quantité inchangée sans mouvement');
+insert into time_entries (company_id, clock_in) select v::uuid, now() - interval '3 days' from ctx where k='A';
+select _check((select clock_in > now() - interval '1 minute' from time_entries), 'pointage à l''heure du serveur');
+select _fails($$insert into time_entries (company_id) select v::uuid from ctx where k='A'$$, 'un seul pointage ouvert');
+update time_entries set clock_out = now();
+select _fails($$update time_entries set note = 'x' where clock_out is not null$$, 'pointage clôturé non modifiable');
+insert into leave_requests (company_id, kind, starts_on, ends_on, status) select v::uuid, 'conges', current_date + 7, current_date + 10, 'acceptee' from ctx where k='A';
+select _check((select status = 'en_attente' from leave_requests), 'demande d''absence en attente');
+update leave_requests set status = 'acceptee';
+select _check((select status = 'en_attente' from leave_requests), 'employé ne valide pas son absence');
+select _as('a0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 1 from notifications where kind = 'stock'), 'dirigeant alerté (stock bas)');
+select _check((select count(*) = 1 from notifications where kind = 'leave'), 'dirigeant notifié (absence)');
+select _check((select count(*) = 1 from time_entries), 'dirigeant voit les pointages');
+update leave_requests set status = 'acceptee';
+with x as (insert into purchase_orders (company_id, supplier_id, lines) select v::uuid, (select v::uuid from ctx where k='sup'),
+  jsonb_build_array(jsonb_build_object('item_id', (select v from ctx where k='farine'), 'name', 'Farine T55', 'qty', 21)) from ctx where k='A' returning id)
+  insert into ctx select 'po', id from x;
+select receive_purchase_order((select v::uuid from ctx where k='po'));
+select _check((select quantity = 25 from stock_items where id = (select v::uuid from ctx where k='farine')), 'réception commande ajoutée au stock');
+select _fails($$select receive_purchase_order((select v::uuid from ctx where k='po'))$$, 'commande reçue une seule fois');
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'leave'), 'employé notifié de la décision');
+select _fails($$select receive_purchase_order((select v::uuid from ctx where k='po'))$$, 'employé ne réceptionne pas');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from suppliers) and (select count(*) = 0 from stock_items) and (select count(*) = 0 from stock_movements)
+  and (select count(*) = 0 from purchase_orders) and (select count(*) = 0 from time_entries) and (select count(*) = 0 from leave_requests), 'B isolé du stock et RH de A');
+select _fails($$insert into stock_movements (company_id, item_id, kind, quantity) select (select v::uuid from ctx where k='B'), (select v::uuid from ctx where k='farine'), 'sortie', 1$$, 'mouvement sur article d''une autre entreprise');
+select _fails($$select receive_purchase_order((select v::uuid from ctx where k='po'))$$, 'réception hors entreprise');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();

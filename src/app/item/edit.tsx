@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { FileLink, RemoteImage } from '../../components/Attachments';
+import { EmojiPicker } from '../../components/EmojiPicker';
 import { ListEditor } from '../../components/ListEditor';
 import { Body, Button, Card, Chip, Input, Label, Loading, Screen } from '../../components/ui';
 import { ALLERGENS } from '../../lib/ops';
@@ -108,6 +109,7 @@ export default function EditItem() {
         </Card>
       ) : null}
       <Input label="Titre" value={title} onChangeText={setTitle} placeholder="Ex. Tarte au citron meringuée" />
+      <EmojiPicker value={content.emoji ?? ''} name={title} onChange={(emoji) => patch({ emoji: emoji || undefined })} />
       {has('text') ? <Input label="Description" value={content.text ?? ''} onChangeText={(text) => patch({ text })} multiline /> : null}
 
       {has('fields') ? (

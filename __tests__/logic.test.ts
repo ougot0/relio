@@ -69,3 +69,65 @@ describe('opérations', () => {
     expect(toCsv([['a', 'b;c'], [1, 'x"y']])).toBe('\ufeffa;"b;c"\n1;"x""y"');
   });
 });
+
+import { convert, fmtHours, ingredientCost, isLow, orderText, parseNum, stockValue, toOrder } from '../src/lib/stock';
+
+describe('stock', () => {
+  it('quantité à recommander', () => {
+    expect(toOrder({ quantity: 4, min_quantity: 5, par_quantity: 25 })).toBe(21);
+    expect(toOrder({ quantity: 30, min_quantity: 5, par_quantity: 25 })).toBe(0);
+    expect(toOrder({ quantity: 3, min_quantity: 5, par_quantity: null })).toBe(7);
+    expect(toOrder({ quantity: 8, min_quantity: 5, par_quantity: null })).toBe(0);
+    expect(isLow({ quantity: 5, min_quantity: 5 })).toBe(true);
+    expect(isLow({ quantity: 0, min_quantity: 0 })).toBe(false);
+  });
+  it('conversions et coût de revient', () => {
+    expect(convert(250, 'g', 'kg')).toBe(0.25);
+    expect(convert(50, 'cl', 'L')).toBe(0.5);
+    expect(convert(1, 'kg', 'L')).toBeNull();
+    expect(ingredientCost('250', 'g', { price: 2, unit: 'kg' })).toBe(0.5);
+    expect(ingredientCost('3', '', { price: 0.3, unit: 'pièce' })).toBeCloseTo(0.9);
+    expect(ingredientCost('3', 'g', { price: null, unit: 'kg' })).toBeNull();
+    expect(parseNum('1,5')).toBe(1.5);
+    expect(parseNum('')).toBeNull();
+    expect(stockValue([{ quantity: 2, price: 1.5 }, { quantity: 3, price: null }])).toBe(3);
+  });
+  it('heures et bon de commande', () => {
+    expect(fmtHours(7.5)).toBe('7 h 30');
+    expect(orderText('Café', 'Metro', [{ item_id: 'x', name: 'Farine', qty: 21, unit: 'kg', price: null }])).toContain('• Farine : 21 kg');
+  });
+});
+
+import { ALL_EMOJIS, suggestEmoji } from '../src/lib/emoji';
+
+it('emojis produits', () => {
+  expect(ALL_EMOJIS.length).toBeGreaterThanOrEqual(150);
+  expect(suggestEmoji('Croissant au beurre')).toBe('🥐');
+  expect(suggestEmoji('Pain au chocolat')).toBe('🥐');
+  expect(suggestEmoji('Tarte aux pommes')).toBe('🥧');
+  expect(suggestEmoji('Fraises')).toBe('🍓');
+  expect(suggestEmoji('Farine T55')).toBe('🌾');
+  expect(suggestEmoji('Café latte')).toBe('☕');
+  expect(suggestEmoji('Remplacement mitigeur')).toBe('🚰');
+  expect(suggestEmoji('Procédure ouverture')).toBeNull();
+});
+
+import { PASTRY_ICONS, suggestPastry } from '../src/lib/pastryIcons';
+import { suggestIcon } from '../src/lib/emoji';
+
+describe('icônes pâtisserie', () => {
+  it('catalogue et suggestions', () => {
+    expect(PASTRY_ICONS.length).toBeGreaterThanOrEqual(90);
+    expect(new Set(PASTRY_ICONS.map((i) => i.id)).size).toBe(PASTRY_ICONS.length);
+    expect(suggestPastry('Crème noisette')).toBe('rl:creme-noisette');
+    expect(suggestPastry('Crème vanille bourbon')).toBe('rl:creme-vanille');
+    expect(suggestPastry('Ganache montée chocolat blanc')).toBe('rl:ganache-blanc');
+    expect(suggestPastry('Ganache')).toBe('rl:ganache');
+    expect(suggestPastry('Éclairs au café')).toBe('rl:eclair-cafe');
+    expect(suggestPastry('Macarons pistache')).toBe('rl:macaron-pistache');
+    expect(suggestPastry('Tarte au citron meringuée')).toBe('rl:tarte-citron');
+    expect(suggestPastry('Paris-Brest')).toBe('rl:paris-brest');
+    expect(suggestIcon('Croissant')).toBe('🥐');
+    for (const i of PASTRY_ICONS) expect(i.svg).toMatch(/^<svg[\s\S]*<\/svg>$/);
+  });
+});

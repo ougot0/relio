@@ -214,6 +214,22 @@ Demande : après l'envoi de la 1.0 à Apple, ajouter un maximum de fonctionnalit
 - `app.json` version → **1.1.0** (la 1.0 est en vérification Apple).
 - **À faire par l'utilisateur** : nouveau build (ZIP frais sur F:, `npm install`, `npx eas-cli build -p ios --profile production --auto-submit`) puis redéployer le site (`npx expo export --platform web --clear` + `npx eas-cli deploy --prod`).
 
+
+## 6 septies. Stock, RH, emojis et icônes pâtisserie (21/12/2026, toujours v1.1.0)
+Demandes : « partie stock très développée » (nom, quantité en stock, quantité à recommander, tarif facultatif, kilos), « développe beaucoup plus », emojis couleur pour recettes et stock (100 à 200), plus de pâtisserie (crèmes noisette/vanille, ganaches…), photo de tous les emojis.
+- **Stock** (`src/app/stock/`, migrations `20261221000600_stock_rh.sql`, `…0700_stock_emoji.sql`, `…0800_icon_length.sql`, appliquées en prod) :
+  - Produits : nom, emoji/icône, catégorie, unité (kg par défaut, g, L, cl, ml, pièce, carton…), quantité en stock, seuil d'alerte, stock idéal, prix facultatif, fournisseur, emplacement, code-barres.
+  - Quantité à recommander = stock idéal − stock (sinon 2 × seuil − stock sous le seuil). Valeur du stock. Alerte push « Stock bas » aux responsables (trigger).
+  - Mouvements entrée / sortie / perte / inventaire avec historique (qui, quand, avant → après) ; la quantité n'est jamais modifiée directement.
+  - Inventaire (saisie des quantités comptées), liste de commande par fournisseur envoyée par e-mail, SMS ou WhatsApp (feuille de partage), bons de commande avec réception (RPC `receive_purchase_order`, ajoute au stock), fournisseurs (appel, e-mail), export CSV.
+- **RH** (`src/app/rh/`) : pointage arrivée/départ à l'heure du serveur, heures de la semaine, présents maintenant, export CSV paie ; congés/absences (demande, validation responsable, notifications).
+- **Coût de revient** des recettes calculé avec les prix du stock (conversion g/kg, cl/L, pièce), affiché sous les quantités.
+- **Emojis** : `src/lib/emoji.ts` (198 emojis couleur, 10 familles, suggestion automatique d'après le nom). **Icônes pâtisserie Relio** : `src/lib/pastryIcons.ts`, 111 icônes SVG dessinées (crèmes ×21, ganaches/pralinés ×19, macarons ×12, éclairs/choux ×14, tartes ×10, entremets ×16, petits gâteaux/viennoiseries ×12, confiserie ×7), stockées « rl:<id> », rendues avec `react-native-svg` (nouveau paquet natif). Choix via `EmojiPicker` dans fiches et produits. Planches : `store/emojis-relio.png`, `store/icones-patisserie-relio.png`.
+- Permissions : configuration stock/fournisseurs/commandes/validation congés = `ops_manage` ; tout membre enregistre des mouvements et pointe.
+- Connecteur Claude v1.2.0 : + list_stock, add_stock_item, stock_movement, list_suppliers.
+- Tests : RLS (stock, commandes, pointage, congés, isolation B) + unitaires (stock, conversions, emojis, icônes). Tout passe.
+- **À faire par l'utilisateur** : nouveau build (react-native-svg ajouté → build obligatoire) + redéploiement du site.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
