@@ -9,21 +9,24 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://gvfmafzxrdugmsffaofe.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr",
+        "EXPO_PUBLIC_WEB_URL": "https://relio.expo.app"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://gvfmafzxrdugmsffaofe.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr",
+        "EXPO_PUBLIC_WEB_URL": "https://relio.expo.app"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://gvfmafzxrdugmsffaofe.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr",
+        "EXPO_PUBLIC_WEB_URL": "https://relio.expo.app"
       }
     }
   },

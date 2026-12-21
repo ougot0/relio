@@ -189,6 +189,7 @@ Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le 
 - Réglage Supabase OAuth Server expliqué (Enable, Authorization Path `/oauth/consent`, Dynamic Client Registration) ; l'utilisateur le fait lui-même.
 - Build **1.0.0 (4)** lancé le 21/12/2026 19:47 depuis F:\relio (disque C: du PC plein → ENOSPC ; cache npm déplacé : `npm config set cache F:\npm-cache`, `set TEMP=F:\` et `set TMP=F:\` à chaque nouvelle fenêtre cmd). Build ID 53262a13-b1fa-4cc1-8cbb-6d27eb60caee, envoi TestFlight programmé.
 - Reste : `npx expo export --platform web` + `npx eas-cli deploy --prod` (page de connexion Claude), puis Site URL Supabase avec l'adresse obtenue. OAuth Server activé par l'utilisateur (non vérifié d'ici).
+- ✅ Pages web en ligne : **https://relio.expo.app** (consentement Claude `/oauth/consent`, `/confirmed`). `EXPO_PUBLIC_WEB_URL` ajouté dans eas.json (pris en compte au prochain build). Reste : Site URL Supabase = https://relio.expo.app + Redirect URLs `https://relio.expo.app/**` et `relio://**`.
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
