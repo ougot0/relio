@@ -239,6 +239,13 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Pas d'outil Claude (MCP) pour les heures sup pour l'instant.
 - Nouveau build nécessaire (déjà obligatoire à cause de react-native-svg).
 
+## 6 nonies. Site internet : deuxième discussion Claude Code (21/12/2026)
+- Demande : un site avec TOUT ce que contient l'app, et que chaque modification faite dans la discussion « App » arrive dans la discussion « Site ».
+- Prompt prêt à coller : `docs/PROMPT_SITE_WEB.md`.
+- Choix : **même code Expo** (cible web, react-native-web), pas de site séparé, donc une modification de l'app arrive automatiquement sur le site. Même Supabase, donc mêmes données en temps réel.
+- Les deux discussions travaillent sur la même branche `claude/intelligent-keller-w6pvrf` : `git pull --no-rebase` avant chaque tâche et avant push, pas de `--force`. Règle ajoutée dans CLAUDE.md.
+- La discussion Site doit créer une GitHub Action qui met relio.expo.app en ligne à chaque push. Identifiant nécessaire : secret GitHub `EXPO_TOKEN`, que l'utilisateur crée sur expo.dev.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

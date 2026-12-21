@@ -7,3 +7,4 @@
 - Nouveau métier : `src/trades/index.ts` (+ catégories dans `categories.ts`, libellé canal dans `sync_trade_channels()`).
 - Fin de chaque tâche : mettre à jour HANDOFF.md (passation complète). Avant de terminer : `npm run typecheck && npm test && npm run test:db`.
 - Ne jamais simuler de paiement : colonnes d'abonnement modifiables uniquement par `service_role`.
+- Deux discussions partagent la branche `claude/intelligent-keller-w6pvrf` (App iPhone + Site web, même code Expo) : `git pull --no-rebase` avant chaque tâche et avant push, jamais `--force`. Toute fonctionnalité doit aussi marcher sur le web (voir `docs/PROMPT_SITE_WEB.md`).
