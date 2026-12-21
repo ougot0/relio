@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useProfileForm } from '../../components/ProfileForm';
-import { Avatar, Body, Button, Label, Row, Screen } from '../../components/ui';
+import { Avatar, Body, Button, Chip, Label, Row, Screen } from '../../components/ui';
+import { setThemePref, useThemePref } from '../../theme';
 import { ROLE_LABELS } from '../../lib/permissions';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useAuth } from '../../providers/AuthProvider';
@@ -78,6 +79,9 @@ export default function ProfileTab() {
         <Row key={c.id} icon="swap-horizontal-outline" title={c.name} onPress={() => select(c.id)} />
       )) : null}
 
+      <Label>Apparence</Label>
+      <AppearancePicker />
+
       <Label>Compte</Label>
       <Row icon="mail-outline" title={session?.user.email ?? ''} />
       {!isBoss ? <Button variant="danger" title="Quitter l'entreprise" onPress={leave} /> : null}
@@ -86,5 +90,16 @@ export default function ProfileTab() {
       <Row icon="help-circle-outline" title="Assistance" onPress={() => router.push('/support')} />
       <Button variant="ghost" title="Supprimer mon compte" onPress={deleteAccount} />
     </Screen>
+  );
+}
+
+function AppearancePicker() {
+  const p = useThemePref();
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Chip label="Automatique" active={p === 'auto'} onPress={() => setThemePref('auto')} />
+      <Chip label="Clair" active={p === 'light'} onPress={() => setThemePref('light')} />
+      <Chip label="Sombre" active={p === 'dark'} onPress={() => setThemePref('dark')} />
+    </View>
   );
 }

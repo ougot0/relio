@@ -9,9 +9,9 @@ export interface Trade { key: string; label: string; icon: string; categories: s
 
 export const TRADES: Trade[] = [
   { key: 'patissier', label: 'Pâtissier', icon: 'ice-cream-outline',
-    categories: ['recettes_patisserie', 'fiches_techniques', 'procedes_fabrication', 'materiel', 'production', 'procedures'] },
+    categories: ['recettes_patisserie', 'cuissons', 'fiches_techniques', 'procedes_fabrication', 'materiel', 'production', 'procedures'] },
   { key: 'cuisinier', label: 'Cuisinier', icon: 'restaurant-outline',
-    categories: ['recettes_cuisine', 'boissons', 'fiches_techniques', 'mise_en_place', 'menus', 'materiel', 'procedures'] },
+    categories: ['recettes_cuisine', 'cuissons', 'boissons', 'fiches_techniques', 'mise_en_place', 'menus', 'materiel', 'procedures'] },
   { key: 'plombier', label: 'Plombier', icon: 'water-outline',
     categories: ['fiches_intervention', 'materiel', 'references_pieces', 'procedures_techniques', 'entretien', 'suivi_interventions', 'procedures'] },
 ];

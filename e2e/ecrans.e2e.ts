@@ -8,7 +8,7 @@ const PRIVATE = [
   '/ops', '/ops/temperatures', '/ops/checklists', '/ops/dlc', '/ops/planning',
   '/stock', '/stock/item', '/stock/inventory', '/stock/order', '/stock/orders', '/stock/suppliers',
   '/rh/pointage', '/rh/conges', '/rh/heures-sup',
-  '/admin/company', '/admin/members', '/admin/invitations', '/admin/subscription', '/item/edit',
+  '/admin/company', '/admin/members', '/admin/invitations', '/admin/subscription', '/item/edit', '/orders', '/orders/edit', '/program',
 ];
 
 test('pages publiques', async ({ page }, info) => {

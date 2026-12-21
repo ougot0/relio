@@ -17,7 +17,7 @@ export default function TabsLayout() {
   const desktop = useDesktop(); // ordinateur : la barre latérale remplace les onglets
   return (
     <Tabs screenOptions={{
-      tabBarStyle: desktop ? { display: 'none' } : { backgroundColor: c.card, borderTopColor: c.border },
+      tabBarStyle: desktop ? { display: 'none' } : { backgroundColor: c.card, borderTopColor: c.border, borderTopWidth: 0.5 },
       tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted,
       headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerTitleStyle: { color: c.text, fontFamily: display, fontSize: 19 },
       tabBarLabelStyle: { fontSize: 11, letterSpacing: 0.2 },

@@ -149,3 +149,76 @@ describe('heures sup', () => {
     expect(t).toEqual([{ user_id: 'a', hours: 3.5, count: 2 }, { user_id: 'b', hours: 1, count: 1 }]);
   });
 });
+
+import { dayLabel, linesTotal, readySms, remaining } from '../src/lib/orders';
+describe('commandes clients', () => {
+  it('calcule total et reste à payer', () => {
+    expect(linesTotal([{ label: 'Fraisier', qty: 2, price: 32.5 }, { label: 'Bougies', qty: 1, price: null }])).toBe(65);
+    expect(linesTotal([{ label: 'Intervention', qty: 1, price: null }])).toBeNull();
+    expect(remaining(65, 20)).toBe(45);
+    expect(remaining(10, 20)).toBe(0);
+    expect(remaining(null, 5)).toBeNull();
+  });
+  it('libelle les jours', () => {
+    const now = new Date(2026, 11, 21, 9);
+    expect(dayLabel(new Date(2026, 11, 21, 18).toISOString(), now)).toBe("Aujourd'hui");
+    expect(dayLabel(new Date(2026, 11, 22, 8).toISOString(), now)).toBe('Demain');
+    expect(dayLabel(new Date(2026, 11, 20, 8).toISOString(), now)).toBe('En retard');
+  });
+  it('rédige le SMS « prête »', () => {
+    expect(readySms('Café Lumière', { client_name: 'Mme Martin', total: 32, deposit: 10 })).toContain('22,00 €');
+    expect(readySms('Café Lumière', { client_name: 'Mme Martin', total: null, deposit: null })).not.toContain('€');
+  });
+});
+
+import { orderSummary, orderTitle } from '../src/lib/orders';
+describe('commandes simplifiées', () => {
+  it('titre et résumé sans client', () => {
+    expect(orderTitle({ client_name: '', description: 'Gâteau mangue passion' })).toBe('Gâteau mangue passion');
+    expect(orderTitle({ client_name: 'Léa', description: 'Fraisier' })).toBe('Léa');
+    expect(orderTitle({ client_name: '', description: '' })).toBe('Commande');
+    expect(orderSummary({ client_name: 'Léa', description: 'Fraisier', servings: '8-10 pers.', lines: [] })).toBe('Fraisier · 8-10 pers.');
+    expect(readySms('Café', { client_name: '', total: null, deposit: null })).toMatch(/^Bonjour, /);
+  });
+});
+
+import { applyPerson, currentWord, detectPeople, suggestPeople } from '../src/lib/mentions';
+describe('mentions sans @', () => {
+  const team = [{ id: '1', first: 'Yotam', last: 'Marec' }, { id: '2', first: 'Léa', last: 'Durand' }, { id: '3', first: 'Yanis', last: 'B' }];
+  it('propose dès la première lettre', () => {
+    expect(currentWord('Crémeux passion Y')).toBe('Y');
+    expect(suggestPeople('Crémeux passion Y', team).map((p) => p.id)).toEqual(['1', '3']);
+    expect(suggestPeople('Crémeux passion Yo', team).map((p) => p.id)).toEqual(['1']);
+    expect(suggestPeople('Ganache lea', team).map((p) => p.id)).toEqual([]);
+    expect(suggestPeople('Ganache le', team).map((p) => p.id)).toEqual(['2']);
+    expect(suggestPeople('Crémeux passion ', team)).toEqual([]);
+  });
+  it('complète et détecte les membres cités', () => {
+    expect(applyPerson('Crémeux passion Yo', team[0])).toBe('Crémeux passion Yotam ');
+    expect(detectPeople('Crémeux passion Yotam et Léa', team)).toEqual(['1', '2']);
+    expect(detectPeople('Crème yotamique', team)).toEqual([]);
+  });
+});
+
+import { addDays as plusDays, isoDate as iso, monday } from '../src/lib/ops';
+describe('semaine du programme', () => {
+  it('trouve le lundi', () => {
+    expect(iso(monday(new Date(2026, 11, 21)))).toBe('2026-12-21'); // lundi
+    expect(iso(monday(new Date(2026, 11, 27)))).toBe('2026-12-21'); // dimanche
+    expect(iso(monday(new Date(2026, 11, 27), 1))).toBe('2026-12-28');
+    expect(iso(plusDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
+  });
+});
+
+import { CUISSONS_CUISINE, CUISSONS_PATISSERIE, cuissonContent } from '../src/lib/cuissons';
+describe('cuissons', () => {
+  it('catégorie partagée pâtissier + cuisinier, absente chez le plombier', () => {
+    expect(categoriesFor(['patissier', 'cuisinier']).filter((c) => c.key === 'cuissons')).toHaveLength(1);
+    expect(categoriesFor(['plombier']).some((c) => c.key === 'cuissons')).toBe(false);
+  });
+  it('cuissons courantes uniques et complètes', () => {
+    const all = [...CUISSONS_PATISSERIE, ...CUISSONS_CUISINE];
+    expect(new Set(all.map((c) => c.title)).size).toBe(all.length);
+    expect(cuissonContent(CUISSONS_PATISSERIE[0]).fields['Température']).toBe('170 °C');
+  });
+});

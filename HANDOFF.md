@@ -246,6 +246,63 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Les deux discussions travaillent sur la même branche `claude/intelligent-keller-w6pvrf` : `git pull --no-rebase` avant chaque tâche et avant push, pas de `--force`. Règle ajoutée dans CLAUDE.md.
 - La discussion Site doit créer une GitHub Action qui met relio.expo.app en ligne à chaque push. Identifiant nécessaire : secret GitHub `EXPO_TOKEN`, que l'utilisateur crée sur expo.dev.
 
+## 6 decies. Commandes clients, lecture obligatoire, tableau de bord (21/12/2026, toujours v1.1.0)
+- Demande : « continue à rechercher des trucs à ajouter ».
+- **Commandes clients** (`customer_orders`, migration `20261221001000_orders_reads.sql`, appliquée en prod sous le nom `orders_reads`). Servent aux gâteaux sur commande, au traiteur et aux interventions de plombier.
+  - Contenu : client, téléphone, adresse, date/heure, lignes (quantité, prix facultatif), total auto, acompte, reste à payer, note, responsable.
+  - Statuts : à préparer, prête, livrée, annulée.
+  - **Signature du client au doigt** (`src/components/SignaturePad.tsx`) : chemin SVG en repère 1000×400, stocké en texte.
+  - « Prête » propose un SMS pré-rédigé au client (`readySms`). Appeler, SMS et itinéraire en un geste.
+  - Notification au responsable assigné (kind `order`). Rappel chaque soir à 16 h UTC des commandes du lendemain : `private.orders_reminder()`, job pg_cron `relio-orders-reminder`.
+  - RLS : tous les membres lisent, créent et modifient ; suppression par l'auteur ou `ops_manage`.
+  - Écrans `src/app/orders/` (liste par jour, édition, détail), helpers `src/lib/orders.ts`.
+- **Lecture obligatoire** (`mandatory_reads`, `library_acks`) :
+  - un responsable (`ops_manage`) rend une fiche obligatoire avec l'icône mégaphone, et toute l'équipe est notifiée ;
+  - chacun confirme « J'ai lu et compris » ; la confirmation est liée à la **version** de la fiche, donc une modification redemande la lecture ;
+  - le responsable voit « Lu et compris : X/Y » et qui manque ;
+  - l'Accueil affiche « À lire obligatoirement ».
+- **Tableau de bord dirigeant/responsable** sur l'Accueil : commandes du jour, à valider (congés + heures sup), stock bas, tâches en retard.
+- Tests DB ajoutés (isolation, droits, notifications, rappel) et tests unitaires.
+- Pas encore d'outils Claude (MCP) pour les commandes.
+- À adapter pour le web (discussion Site) : DateTimePicker dans `orders/edit.tsx`, Modal de signature (PanResponder, qui doit marcher à la souris).
+
+## 6 undecies. Commandes simplifiées et style plus clair (21/12/2026, toujours v1.1.0)
+- **Demande** : « faut pas que tout soit obligatoire ». Une commande = la date, pour qui et une description (ex. « gâteau mangue passion, 8-10 personnes »).
+- **Migration** `20261221001100_orders_simple.sql`, appliquée en prod sous le nom `orders_simple` :
+  - `client_name` peut être vide ;
+  - nouvelles colonnes `description` (≤1000) et `servings` (≤30).
+- **Formulaire** `orders/edit.tsx` :
+  - champs visibles : Pour le, Pour qui ?, Description, et des boutons pour le nombre de personnes (2-4 … 20+ pers.) ;
+  - le reste est rangé dans « Plus de détails (facultatif) » : téléphone, adresse, prix, acompte, note, qui s'en occupe ;
+  - il n'y a plus d'éditeur de lignes (les anciennes lignes restent affichées).
+- `orderTitle` / `orderSummary` dans `src/lib/orders.ts`.
+- **Style plus clair et sobre**, mode clair seulement (`src/theme.ts`) :
+  - fond sable `#F4EFE7`, cartes crème `#FBF9F5`, texte brun encre `#2F2A24` ;
+  - boutons principaux brun doux `#5A4D40` au lieu du noir, champagne `#B0916A` ;
+  - boutons arrondis en pilule, cartes plus arrondies, intitulés de section en champagne, icônes de ligne rondes.
+  - Captures : `store/style-clair-*.png`.
+
+## 6 duodecies. Apparence au choix et Programme (21/12/2026, toujours v1.1.0)
+- **Apparence** : Profil → Apparence propose Automatique, Clair ou Sombre.
+  - Le choix est enregistré sur l'appareil (AsyncStorage `relio.theme`), et `Appearance.setColorScheme` est appliqué pour les composants natifs.
+  - Code : `useThemePref` / `setThemePref` dans `src/theme.ts`.
+- **Programme** (`src/app/program.tsx`, Accueil → Programme) : ce qu'il y a à faire tel jour, en texte libre (ex. « Crémeux passion Yotam »).
+  - **Mentions sans @** : dès qu'on tape le début d'un prénom ou d'un nom, Relio propose les membres. En touchant une suggestion, le prénom est complété. Les prénoms écrits en entier sont aussi détectés.
+  - Code des mentions : `src/lib/mentions.ts`.
+  - Cocher fait / pas fait, reporter au lendemain, supprimer (auteur ou `ops_manage`), filtre « Moi ».
+  - **Vue semaine du lundi au dimanche** (demande de l'utilisateur) : flèches de semaine, 7 pastilles Lun…Dim avec date et point s'il reste à faire. Le jour choisi (demain par défaut) reçoit les ajouts. En dessous, toute la semaine est listée jour par jour. Helpers `monday` / `addDays` dans `src/lib/ops.ts`.
+  - Les membres cités sont notifiés (kind `program`).
+  - Table `program_items`, migration `20261221001200_program.sql` appliquée en prod sous le nom `program` ; le trigger ne garde que les membres de l'entreprise dans `assignees`.
+
+## 6 terdecies. Onglet Cuissons (21/12/2026, toujours v1.1.0)
+- Demande : « un onglet cuisson avec toutes les cuissons, ça suffit ».
+- Nouvelle catégorie de bibliothèque `cuissons`, partagée par pâtissier et cuisinier, absente chez le plombier :
+  - champs : Température, Durée, Four, Température à cœur, Repère ;
+  - sections : texte, champs, étapes, photos.
+- Dans la liste, chaque cuisson affiche « température · durée ».
+- Le bouton « Ajouter les cuissons courantes » apparaît si la catégorie est vide et si l'utilisateur a `library_edit`. Il ajoute 22 cuissons pâtisserie et/ou 13 cuisine selon les métiers (`src/lib/cuissons.ts`, valeurs indicatives). Ce sont des fiches normales : historique, recherche, modifiables.
+- `supabase/functions/mcp/catalog.ts` a été régénéré, mais il **n'est pas redéployé** : le connecteur Claude ne connaît pas encore la clé `cuissons`. À redéployer avec la fonction `mcp` à la prochaine occasion.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
@@ -283,6 +340,8 @@ Objectif : https://relio.expo.app = toutes les fonctionnalités de l'app, confor
 - **Mise en ligne automatique** : `.github/workflows/web-deploy.yml` (push sur `claude/intelligent-keller-w6pvrf` ou lancement manuel) : `npm ci` → typecheck → tests → `expo export --platform web` → `eas-cli deploy --prod`. **Nécessite le secret GitHub `EXPO_TOKEN`** (à créer par l'utilisateur, voir plus bas).
 - **Tests du site** : `npm run test:e2e` (Playwright, `e2e/`, `playwright.config.ts`, voir `e2e/README.md`). Parcours entreprise (création + code), employé (rejoindre), synchro temps réel 2 navigateurs (message + fiche), isolation entre entreprises, et chaque écran sans erreur à 390 / 834 / 1440 px. **10/10 réussis.** Comptes de test dédiés créés puis **supprimés** (`e2e/accounts.sql` pour les recréer/supprimer). Reste dans Storage un fichier test orphelin `company-files/65ed95d4…/messages/…wav` (2 s, sans danger ; suppression possible dans Supabase › Storage — impossible en SQL).
 - Règle d'or vérifiée : `EXPO_OFFLINE=1 npx expo export --platform ios` OK ; typecheck, 17 tests, tests base OK.
+
+- **Fusion avec la discussion App (21/12/2026)** : nouveaux écrans Commandes clients (`orders/*`, signature `SignaturePad`), Programme (`program.tsx`), Cuissons, apparence clair/sombre : vérifiés sur le web (titres ajoutés, `orders/edit` passé sur `DateField`, signature à la souris OK, tests e2e 10/10 sur la version fusionnée).
 
 ### À faire par l'utilisateur
 1. **Jeton Expo pour la mise en ligne auto** : expo.dev › Account settings › Access tokens › Create token (nom « github-relio ») → copier. Puis GitHub › dépôt relio › Settings › Secrets and variables › Actions › New repository secret : Name `EXPO_TOKEN`, Secret = le jeton → Add secret. Ensuite GitHub › Actions › « Site web (relio.expo.app) » › Run workflow (ou attendre le prochain push).
