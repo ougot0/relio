@@ -5,12 +5,13 @@ import { dlcState, periodStart, type Checklist, type ChecklistCheck } from '../.
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
 import { useColors } from '../../theme';
+import { hasFood } from '../../trades';
 
 /** Hub Opérations : contrôles du jour, check-lists, DLC, planning. */
 export default function Ops() {
   const { company } = useCompany();
   const c = useColors();
-  const food = company?.trades.some((t) => t === 'patissier' || t === 'cuisinier') ?? false;
+  const food = hasFood(company?.trades ?? []);
   const { data } = useLive(async () => {
     const since = new Date(); since.setHours(0, 0, 0, 0);
     const [eq, logs, cl, checks, prod] = await Promise.all([

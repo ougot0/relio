@@ -6,6 +6,7 @@ import { Button, Empty, HeaderButton, Input, Row, Screen } from '../../component
 import { CUISSONS_CUISINE, CUISSONS_PATISSERIE, cuissonContent } from '../../lib/cuissons';
 import { suggestIcon } from '../../lib/emoji';
 import { errorMessage, supabase } from '../../lib/supabase';
+import { tradesOf } from '../../trades';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
 import type { LibraryItem } from '../../types';
@@ -25,7 +26,8 @@ export default function CategoryScreen() {
 
   async function seed() {
     const trades = company?.trades ?? [];
-    const refs = [...(trades.includes('patissier') ? CUISSONS_PATISSERIE : []), ...(trades.includes('cuisinier') ? CUISSONS_CUISINE : [])];
+    const sets = new Set(tradesOf(trades).flatMap((t) => t.cuissons ?? []));
+    const refs = [...(sets.has('patisserie') ? CUISSONS_PATISSERIE : []), ...(sets.has('cuisine') ? CUISSONS_CUISINE : [])];
     const existing = new Set((data ?? []).map((i) => i.title.toLowerCase()));
     const rows = refs.filter((r) => !existing.has(r.title.toLowerCase()))
       .map((r) => ({ company_id: company!.id, category: 'cuissons', title: r.title, content: cuissonContent(r) }));

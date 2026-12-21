@@ -303,6 +303,16 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Le bouton « Ajouter les cuissons courantes » apparaît si la catégorie est vide et si l'utilisateur a `library_edit`. Il ajoute 22 cuissons pâtisserie et/ou 13 cuisine selon les métiers (`src/lib/cuissons.ts`, valeurs indicatives). Ce sont des fiches normales : historique, recherche, modifiables.
 - `supabase/functions/mcp/catalog.ts` a été régénéré, mais il **n'est pas redéployé** : le connecteur Claude ne connaît pas encore la clé `cuissons`. À redéployer avec la fonction `mcp` à la prochaine occasion.
 
+## 6 quattuordecies. 30 nouveaux métiers (33 au total)
+- `src/trades/index.ts` : 33 métiers regroupés en 4 familles (alimentation, beauté, bâtiment, services), chacun avec emoji, icône et catégories adaptées. Helpers : `tradesOf`, `hasFood`, `familiesOf`, `categoriesFor` (catégories mutualisées sans doublon). Un métier peut avoir `cuissons: ['patisserie'|'cuisine']`, qui sert au bouton « Ajouter les cuissons courantes ».
+- `src/trades/categories.ts` : 56 catégories, dont environ 40 nouvelles (coiffure, formules couleur, protocoles de soins, végétaux, schémas électriques, normes, chantiers, véhicules, chambres, merchandising, bénéficiaires…).
+- `TradePicker` : recherche, groupes par famille, pastilles avec emoji.
+- Emojis : `src/lib/emoji.ts` passe à 335 emojis, dont 9 nouveaux groupes (beauté, tatouage, fleurs et jardin, bâtiment, auto, hôtel, nettoyage, commerce et mode, aide à domicile) et environ 150 mots-clés en plus. `emojiGroupsFor(familles)` met en premier les groupes du métier de l'entreprise. Les icônes pâtisserie Relio passent en dernier si l'entreprise n'a aucun métier alimentaire.
+- Le hub Opérations utilise `hasFood`, qui couvre les 13 métiers alimentaires, au lieu de pâtissier et cuisinier codés en dur.
+- SQL : migration `20261221001300_trades.sql` (appliquée en prod sous le nom `trades`). `sync_trade_channels()` contient les libellés de canal des 33 métiers. Un test base de données vérifie les canaux « Électricité » et « Interventions à domicile ».
+- Catalogue MCP régénéré, mais pas redéployé.
+- **Suivant, demandé par l'utilisateur** : connexion avec Google et Apple sur l'écran de connexion.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

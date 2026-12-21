@@ -70,6 +70,9 @@ select _fails($$update companies set max_members = 999$$, 'dirigeant ne modifie 
 select _fails($$update companies set subscription_status = 'active'$$, 'pas d''activation simulée');
 update companies set trades = array['plombier','cuisinier'];
 select _check((select count(*) = 3 from channels), 'ajout de métier : canal créé sans doublon');
+update companies set trades = array['plombier','cuisinier','electricien','aide_domicile'];
+select _check((select count(*) = 2 from channels where name in ('Électricité', 'Interventions à domicile')), 'nouveaux métiers : canaux bien nommés');
+update companies set trades = array['plombier','cuisinier'];
 
 -- ── Invitations : révocation, expiration, limite
 select _as('c0000000-0000-0000-0000-000000000001');

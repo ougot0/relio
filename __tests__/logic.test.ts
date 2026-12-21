@@ -222,3 +222,31 @@ describe('cuissons', () => {
     expect(cuissonContent(CUISSONS_PATISSERIE[0]).fields['Température']).toBe('170 °C');
   });
 });
+
+describe('métiers', () => {
+  const { TRADES, categoriesFor, hasFood, familiesOf, tradesOf } = require('../src/trades');
+  const { CATEGORIES } = require('../src/trades/categories');
+  const { EMOJI_GROUPS, emojiGroupsFor, suggestEmoji } = require('../src/lib/emoji');
+  it('une trentaine de métiers, clés uniques, catégories existantes', () => {
+    expect(TRADES.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(TRADES.map((t: any) => t.key)).size).toBe(TRADES.length);
+    for (const t of TRADES) for (const k of t.categories) expect(CATEGORIES[k]).toBeDefined();
+  });
+  it('catégories mutualisées sans doublon', () => {
+    const keys = categoriesFor(['patissier', 'boulanger', 'cuisinier']).map((c: any) => c.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toContain('cuissons');
+  });
+  it('familles et alimentation', () => {
+    expect(hasFood(['coiffeur'])).toBe(false);
+    expect(hasFood(['coiffeur', 'boulanger'])).toBe(true);
+    expect(familiesOf(['coiffeur', 'plombier'])).toEqual(expect.arrayContaining(['beaute', 'batiment']));
+    expect(tradesOf(['inconnu'])).toEqual([]);
+  });
+  it('emojis : groupes du métier en premier', () => {
+    expect(new Set(EMOJI_GROUPS.map((g: any) => g.label)).size).toBe(EMOJI_GROUPS.length);
+    expect(emojiGroupsFor(['beaute'])[0].families).toContain('beaute');
+    expect(suggestEmoji('Coupe homme')).toBe('💇');
+    expect(suggestEmoji('Vidange moteur')).toBe('🛢️');
+  });
+});

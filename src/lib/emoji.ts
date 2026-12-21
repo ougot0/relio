@@ -1,15 +1,27 @@
 // Emojis produits (couleur, natifs iOS) : choix manuel ou suggestion d'après le nom.
 
-export const EMOJI_GROUPS: { label: string; items: string[] }[] = [
-  { label: 'Boulangerie & viennoiserie', items: ['🥐', '🥖', '🍞', '🥯', '🥨', '🫓', '🧇', '🥞', '🫔', '🌯', '🥪', '🌮'] },
-  { label: 'Pâtisserie & desserts', items: ['🎂', '🍰', '🧁', '🥧', '🍮', '🍩', '🍪', '🍫', '🍬', '🍭', '🍯', '🍨', '🍧', '🍦', '🥮', '🍡', '🧈', '🍥'] },
-  { label: 'Fruits', items: ['🍓', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍎', '🍏', '🍐', '🍊', '🍋', '🍋‍🟩', '🍌', '🍉', '🍇', '🫐', '🍈', '🫒', '🌰', '🥜', '🫘'] },
-  { label: 'Légumes & herbes', items: ['🥕', '🌽', '🌶️', '🫑', '🥒', '🥬', '🥦', '🧄', '🧅', '🍄', '🍄‍🟫', '🥔', '🍠', '🍆', '🍅', '🥑', '🫛', '🫚', '🌿', '🌱', '🍃', '🥗'] },
-  { label: 'Viandes, poissons & œufs', items: ['🥩', '🍗', '🍖', '🥓', '🌭', '🍔', '🐟', '🐠', '🦐', '🦞', '🦀', '🦑', '🐙', '🦪', '🍣', '🍤', '🥚', '🍳', '🐓', '🐄', '🐖', '🐑'] },
-  { label: 'Crèmerie & épicerie', items: ['🥛', '🧀', '🧈', '🍚', '🍝', '🍜', '🍲', '🥣', '🥫', '🧂', '🫙', '🌾', '🍛', '🥘', '🫕', '🥟', '🥠', '🍱', '🍙', '🍘', '🧆', '🍕', '🍟', '🥙'] },
-  { label: 'Boissons', items: ['☕', '🍵', '🫖', '🧋', '🥤', '🧃', '🧉', '🍶', '🍷', '🍸', '🍹', '🍺', '🍻', '🥂', '🥃', '🍾', '💧', '🧊', '🫗', '🍼'] },
-  { label: 'Cuisine & matériel', items: ['🔪', '🍴', '🥄', '🥢', '🍽️', '🥡', '🫕', '🧑‍🍳', '🧺', '🧽', '🧼', '🧴', '🧻', '🧯', '🌡️', '⚖️', '⏲️', '🧤', '🛒', '📦', '🏷️', '🧾'] },
-  { label: 'Plomberie & outillage', items: ['🔧', '🔩', '🪛', '🔨', '🪚', '🛠️', '⚙️', '🧰', '🪜', '🚿', '🛁', '🚽', '🚰', '🪠', '🔥', '⚡', '🔌', '🧱', '🪣', '📏', '📐', '🦺'] },
+import type { TradeFamily } from '../trades';
+
+/** `families` : familles de métiers pour lesquelles le groupe est mis en avant (vide = commun). */
+export const EMOJI_GROUPS: { label: string; items: string[]; families?: TradeFamily[] }[] = [
+  { label: 'Boulangerie & viennoiserie', families: ['alimentation'], items: ['🥐', '🥖', '🍞', '🥯', '🥨', '🫓', '🧇', '🥞', '🫔', '🌯', '🥪', '🌮'] },
+  { label: 'Pâtisserie & desserts', families: ['alimentation'], items: ['🎂', '🍰', '🧁', '🥧', '🍮', '🍩', '🍪', '🍫', '🍬', '🍭', '🍯', '🍨', '🍧', '🍦', '🥮', '🍡', '🧈', '🍥'] },
+  { label: 'Fruits', families: ['alimentation'], items: ['🍓', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍎', '🍏', '🍐', '🍊', '🍋', '🍋‍🟩', '🍌', '🍉', '🍇', '🫐', '🍈', '🫒', '🌰', '🥜', '🫘'] },
+  { label: 'Légumes & herbes', families: ['alimentation'], items: ['🥕', '🌽', '🌶️', '🫑', '🥒', '🥬', '🥦', '🧄', '🧅', '🍄', '🍄‍🟫', '🥔', '🍠', '🍆', '🍅', '🥑', '🫛', '🫚', '🌿', '🌱', '🍃', '🥗'] },
+  { label: 'Viandes, poissons & œufs', families: ['alimentation'], items: ['🥩', '🍗', '🍖', '🥓', '🌭', '🍔', '🐟', '🐠', '🦐', '🦞', '🦀', '🦑', '🐙', '🦪', '🍣', '🍤', '🥚', '🍳', '🐓', '🐄', '🐖', '🐑'] },
+  { label: 'Crèmerie & épicerie', families: ['alimentation'], items: ['🥛', '🧀', '🧈', '🍚', '🍝', '🍜', '🍲', '🥣', '🥫', '🧂', '🫙', '🌾', '🍛', '🥘', '🫕', '🥟', '🥠', '🍱', '🍙', '🍘', '🧆', '🍕', '🍟', '🥙'] },
+  { label: 'Boissons', families: ['alimentation'], items: ['☕', '🍵', '🫖', '🧋', '🥤', '🧃', '🧉', '🍶', '🍷', '🍸', '🍹', '🍺', '🍻', '🥂', '🥃', '🍾', '💧', '🧊', '🫗', '🍼'] },
+  { label: 'Cuisine & matériel', families: ['alimentation'], items: ['🔪', '🍴', '🥄', '🥢', '🍽️', '🥡', '🫕', '🧑‍🍳', '🧺', '🧽', '🧼', '🧴', '🧻', '🧯', '🌡️', '⚖️', '⏲️', '🧤', '🛒', '📦', '🏷️', '🧾'] },
+  { label: 'Plomberie & outillage', families: ['batiment'], items: ['🔧', '🔩', '🪛', '🔨', '🪚', '🛠️', '⚙️', '🧰', '🪜', '🚿', '🛁', '🚽', '🚰', '🪠', '🔥', '⚡', '🔌', '🧱', '🪣', '📏', '📐', '🦺'] },
+  { label: 'Beauté & soins', families: ['beaute'], items: ['💇', '💇‍♂️', '💈', '💅', '💄', '💋', '🧴', '🪮', '✂️', '🪒', '🧖', '💆', '🪞', '🫧', '💍', '👄', '👁️', '🧔', '👱', '🌸', '🕯️', '🛁'] },
+  { label: 'Tatouage & art', families: ['beaute'], items: ['🖋️', '✒️', '🖊️', '🎨', '🐉', '🌹', '💀', '⚓', '🦋', '🐍', '🗡️', '🕊️', '☯️', '🌙', '⭐', '🔥'] },
+  { label: 'Fleurs & jardin', families: ['beaute', 'batiment'], items: ['💐', '🌹', '🌷', '🌺', '🌻', '🌼', '🪻', '🪷', '🥀', '🏵️', '🪴', '🌳', '🌲', '🌴', '🌵', '🍀', '🌱', '🍁', '🪵', '🪨', '🐝', '🐞', '🚜', '⛲'] },
+  { label: 'Bâtiment & chantier', families: ['batiment'], items: ['🏗️', '🧱', '🪨', '🪵', '🏠', '🏢', '🏚️', '🪟', '🚪', '🛏️', '🎨', '🖌️', '🖍️', '🪜', '📏', '📐', '🦺', '⛑️', '👷', '🔦', '💡', '🔌', '🔋', '⚡', '🔥', '❄️', '🌡️', '🔑', '🗝️', '🔒', '🔓', '🏘️', '⛏️', '🪓', '🧲', '🛞'] },
+  { label: 'Auto & mécanique', families: ['batiment'], items: ['🚗', '🚙', '🚐', '🚚', '🛻', '🚛', '🏍️', '🛵', '🚲', '🛞', '⛽', '🛢️', '🔋', '🔧', '🔩', '⚙️', '🚘', '🚨', '🏁', '🪫'] },
+  { label: 'Hôtel & accueil', families: ['services'], items: ['🛎️', '🛏️', '🧳', '🗝️', '🔑', '🏨', '🛌', '🚪', '☎️', '📞', '💳', '🧾', '🍽️', '🥐', '☕', '🛁', '🧺', '🪥', '🏊', '🅿️'] },
+  { label: 'Nettoyage & entretien', families: ['services'], items: ['🧹', '🧽', '🧼', '🧴', '🪣', '🫧', '🧤', '🗑️', '♻️', '🪟', '🚿', '🧻', '🪠', '😷', '🥽', '🦠'] },
+  { label: 'Commerce & mode', families: ['services', 'alimentation'], items: ['🛍️', '🏷️', '💳', '🧾', '💶', '🎁', '👗', '👕', '👖', '👔', '🧥', '👟', '👠', '👜', '👛', '🎒', '💍', '⌚', '🕶️', '👓', '🧣', '🧢', '🛒', '📦'] },
+  { label: 'Aide & soin à domicile', families: ['services'], items: ['🏡', '🧓', '👵', '👴', '🩹', '💊', '🩺', '🦽', '🦯', '🥣', '🛏️', '📞', '❤️', '🤝', '🚶', '🗓️'] },
   { label: 'Divers', items: ['📋', '📝', '📌', '⭐', '❤️', '✅', '⚠️', '❄️', '🎁', '🎉', '🌸', '🌻', '🍂', '🎄', '🎃', '🐣'] },
 ];
 
@@ -50,7 +62,25 @@ const KEYWORDS: [string[], string][] = [
   [['couteau'], '🔪'], [['nettoyage', 'éponge', 'eponge'], '🧽'], [['savon', 'désinfectant', 'desinfectant'], '🧼'], [['emballage', 'carton', 'boîte', 'boite'], '📦'],
   [['clé', 'cle', 'serrage'], '🔧'], [['vis', 'boulon', 'écrou', 'ecrou'], '🔩'], [['tournevis'], '🪛'], [['marteau'], '🔨'], [['scie'], '🪚'],
   [['douche'], '🚿'], [['baignoire'], '🛁'], [['wc', 'toilette'], '🚽'], [['robinet', 'mitigeur', 'fuite'], '🚰'], [['ventouse', 'débouchage', 'debouchage'], '🪠'],
-  [['chaudière', 'chaudiere', 'chauffe-eau', 'chauffage'], '🔥'], [['électrique', 'electrique'], '⚡'], [['tuyau', 'raccord', 'joint', 'pvc', 'cuivre'], '🔧'],
+  [['chaudière', 'chaudiere', 'chauffe-eau', 'chauffage'], '🔥'],
+  // Beauté, fleurs, bâtiment, auto, hôtellerie, commerce…
+  [['coupe', 'brushing', 'coiffure', 'shampoing', 'shampooing'], '💇'], [['coloration', 'couleur', 'mèche', 'meche', 'balayage'], '🎨'],
+  [['barbe', 'rasage', 'rasoir'], '🪒'], [['manucure', 'vernis', 'ongle', 'pédicure', 'pedicure'], '💅'], [['maquillage', 'rouge à lèvres'], '💄'],
+  [['massage'], '💆'], [['soin visage', 'gommage', 'masque'], '🧖'], [['tatouage', 'tattoo', 'encre'], '🖋️'], [['piercing', 'bijou', 'bague'], '💍'],
+  [['bouquet', 'composition'], '💐'], [['rose'], '🌹'], [['tulipe'], '🌷'], [['orchidée', 'orchidee', 'hibiscus'], '🌺'], [['tournesol'], '🌻'],
+  [['plante', 'pot'], '🪴'], [['arbre', 'haie', 'élagage', 'elagage'], '🌳'], [['sapin'], '🌲'], [['gazon', 'pelouse', 'semis'], '🌱'], [['tondeuse'], '🚜'],
+  [['ampoule', 'éclairage', 'eclairage', 'luminaire', 'spot'], '💡'], [['prise', 'câble', 'cable', 'fil'], '🔌'], [['disjoncteur', 'tableau électrique'], '⚡'],
+  [['peinture', 'enduit', 'lasure'], '🎨'], [['pinceau', 'rouleau'], '🖌️'], [['brique', 'parpaing', 'mur'], '🧱'], [['ciment', 'béton', 'beton', 'mortier', 'carrelage', 'faïence', 'faience'], '🪨'],
+  [['bois', 'planche', 'parquet', 'poutre'], '🪵'], [['fenêtre', 'fenetre', 'vitre'], '🪟'], [['porte'], '🚪'], [['serrure', 'cylindre', 'verrou'], '🔒'], [['double', 'badge'], '🔑'],
+  [['échelle', 'echelle', 'échafaudage', 'echafaudage'], '🪜'], [['tuile', 'toiture', 'toit', 'gouttière', 'gouttiere'], '🏠'], [['casque', 'harnais'], '⛑️'],
+  [['voiture', 'véhicule', 'vehicule', 'auto'], '🚗'], [['camion', 'utilitaire'], '🚚'], [['moto', 'scooter'], '🏍️'], [['pneu', 'roue'], '🛞'],
+  [['vidange', 'huile'], '🛢️'], [['batterie'], '🔋'], [['carburant', 'essence', 'gasoil'], '⛽'], [['frein', 'plaquette', 'courroie', 'moteur'], '⚙️'],
+  [['chambre', 'lit', 'drap', 'literie'], '🛏️'], [['valise', 'bagage'], '🧳'], [['réception', 'reception', 'accueil'], '🛎️'], [['linge', 'serviette'], '🧺'],
+  [['balai', 'ménage', 'menage', 'aspirateur'], '🧹'], [['seau', 'serpillière', 'serpilliere'], '🪣'], [['poubelle', 'déchet', 'dechet'], '🗑️'], [['gant'], '🧤'],
+  [['robe'], '👗'], [['tee-shirt', 't-shirt', 'chemise', 'pull', 'vêtement', 'vetement'], '👕'], [['pantalon', 'jean'], '👖'], [['chaussure', 'basket'], '👟'],
+  [['sac'], '👜'], [['lunettes'], '🕶️'], [['montre'], '⌚'], [['cadeau'], '🎁'], [['étiquette', 'etiquette', 'promo'], '🏷️'],
+  [['whisky', 'rhum', 'cognac', 'armagnac', 'gin', 'vodka'], '🥃'], [['spritz', 'margarita'], '🍸'], [['saké', 'sake'], '🍶'],
+  [['médicament', 'medicament', 'pilulier'], '💊'], [['pansement'], '🩹'], [['fauteuil roulant'], '🦽'], [['électrique', 'electrique'], '⚡'], [['tuyau', 'raccord', 'joint', 'pvc', 'cuivre'], '🔧'],
 ];
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -65,6 +95,12 @@ export function suggestEmoji(name: string): string | null {
 }
 
 export const ALL_EMOJIS = [...new Set(EMOJI_GROUPS.flatMap((g) => g.items))];
+
+/** Groupes triés : ceux des familles de l'entreprise d'abord, puis les communs, puis les autres. */
+export function emojiGroupsFor(families: TradeFamily[]) {
+  const rank = (g: (typeof EMOJI_GROUPS)[number]) => (!g.families ? 1 : g.families.some((f) => families.includes(f)) ? 0 : 2);
+  return [...EMOJI_GROUPS].sort((a, b) => rank(a) - rank(b));
+}
 
 import { suggestPastry } from './pastryIcons';
 

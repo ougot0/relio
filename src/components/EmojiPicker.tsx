@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { EMOJI_GROUPS, suggestIcon } from '../lib/emoji';
+import { emojiGroupsFor, suggestIcon } from '../lib/emoji';
 import { isPastryIcon, PASTRY_GROUPS, pastryIcon } from '../lib/pastryIcons';
+import { useCompany } from '../providers/CompanyProvider';
 import { display, useColors } from '../theme';
+import { familiesOf, hasFood } from '../trades';
 
 /** Affiche un emoji ou une icône pâtisserie Relio (« rl:<id> »). */
 export function Glyph({ value, size }: { value: string; size: number }) {
@@ -26,11 +28,30 @@ export function ProductEmoji({ emoji, name, size = 40, fallback }: { emoji?: str
   );
 }
 
-/** Sélecteur d'emoji (bibliothèque intégrée, environ 180 emojis couleur). */
+/** Sélecteur d'emoji (bibliothèque intégrée, plus de 350 emojis couleur, triés selon les métiers). */
 export function EmojiPicker({ value, name, onChange }: { value: string; name: string; onChange: (e: string) => void }) {
   const c = useColors();
   const [open, setOpen] = useState(false);
   const auto = suggestIcon(name);
+  const trades = useCompany().company?.trades ?? [];
+  const groups = emojiGroupsFor(familiesOf(trades));
+  const pastryFirst = !trades.length || hasFood(trades);
+  const pastry = PASTRY_GROUPS.map((g) => (
+              <View key={g.label} style={{ gap: 8 }}>
+                <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>{g.label} · Relio</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {g.items.map((i) => {
+                    const v = `rl:${i.id}`;
+                    return (
+                      <Pressable key={i.id} onPress={() => { onChange(v); setOpen(false); }} accessibilityLabel={i.label}
+                        style={{ width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? c.accent + '33' : c.card, borderWidth: 1, borderColor: value === v ? c.accent : c.border }}>
+                        <SvgXml xml={i.svg} width={42} height={42} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ));
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityLabel="Choisir un emoji"
@@ -56,23 +77,8 @@ export function EmojiPicker({ value, name, onChange }: { value: string; name: st
                 <Text style={{ color: c.text }}>Automatique (d'après le nom)</Text>{auto ? <Glyph value={auto} size={26} /> : null}
               </View>
             </Pressable>
-            {PASTRY_GROUPS.map((g) => (
-              <View key={g.label} style={{ gap: 8 }}>
-                <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>{g.label} · Relio</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {g.items.map((i) => {
-                    const v = `rl:${i.id}`;
-                    return (
-                      <Pressable key={i.id} onPress={() => { onChange(v); setOpen(false); }} accessibilityLabel={i.label}
-                        style={{ width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? c.accent + '33' : c.card, borderWidth: 1, borderColor: value === v ? c.accent : c.border }}>
-                        <SvgXml xml={i.svg} width={42} height={42} />
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
-            {EMOJI_GROUPS.map((g) => (
+            {pastryFirst ? pastry : null}
+            {groups.map((g) => (
               <View key={g.label} style={{ gap: 8 }}>
                 <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>{g.label}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -85,6 +91,7 @@ export function EmojiPicker({ value, name, onChange }: { value: string; name: st
                 </View>
               </View>
             ))}
+            {pastryFirst ? null : pastry}
           </ScrollView>
         </View>
       </Modal>
