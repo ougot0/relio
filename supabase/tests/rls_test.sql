@@ -249,6 +249,47 @@ select _check((select count(*) = 1 from notifications where kind = 'overtime' an
 select _as('b0000000-0000-0000-0000-000000000001');
 select _check((select count(*) = 0 from overtime_entries) and (select count(*) = 0 from notifications where kind = 'overtime'), 'B isolé des heures sup de A');
 select _fails($$insert into overtime_entries (company_id, hours) select v::uuid, 2 from ctx where k='A'$$, 'heures sup chez une autre entreprise');
+-- Commandes clients
+select _as('a0000000-0000-0000-0000-000000000001');
+with x as (insert into customer_orders (company_id, client_name, client_phone, due_at, lines, total, deposit, assigned_to)
+  select v::uuid, 'Mme Martin', '0600000000', ((now() at time zone 'Europe/Paris')::date + 1 + time '10:00') at time zone 'Europe/Paris',
+  '[{"label":"Fraisier 8 parts","qty":1,"price":32}]', 32, 10, 'a0000000-0000-0000-0000-000000000002' from ctx where k='A' returning id)
+  insert into ctx select 'order', id from x;
+select _check((select created_by = 'a0000000-0000-0000-0000-000000000001' from customer_orders), 'commande : auteur forcé');
+select _fails($$insert into customer_orders (company_id, client_name, due_at, assigned_to) select v::uuid, 'X', now(), 'b0000000-0000-0000-0000-000000000001' from ctx where k='A'$$, 'responsable hors entreprise refusé');
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'order'), 'responsable de la commande notifié');
+update customer_orders set status = 'livree', signature = 'M0 0 L10 10', signed_by = 'Mme Martin';
+select _check((select status = 'livree' and signed_at is not null from customer_orders), 'employé livre et fait signer');
+delete from customer_orders where client_name = 'Mme Martin';
+select _check((select count(*) = 1 from customer_orders), 'commande toujours là');
+update customer_orders set status = 'a_preparer';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+select _check(private.orders_reminder() >= 1, 'rappel des commandes du lendemain');
+select _as('a0000000-0000-0000-0000-000000000003');
+select _check((select count(*) = 1 from notifications where kind = 'order' and title like 'Demain : 1%'), 'responsable reçoit le rappel');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from customer_orders), 'B isolé des commandes de A');
+update customer_orders set status = 'annulee';
+select _fails($$insert into customer_orders (company_id, client_name, due_at) select v::uuid, 'Intrus', now() from ctx where k='A'$$, 'commande chez une autre entreprise');
+reset role;
+select _check((select status = 'a_preparer' from customer_orders), 'B ne modifie pas la commande de A');
+-- Lectures obligatoires
+select _as('a0000000-0000-0000-0000-000000000002');
+select _fails($$insert into mandatory_reads (item_id) select v::uuid from ctx where k='item'$$, 'employé ne rend pas une fiche obligatoire');
+select _as('a0000000-0000-0000-0000-000000000001');
+insert into mandatory_reads (item_id) select v::uuid from ctx where k='item';
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'library' and title like 'Lecture obligatoire%'), 'employé notifié de la lecture obligatoire');
+insert into library_acks (item_id) select v::uuid from ctx where k='item';
+select _check((select a.version = i.version and a.user_id = 'a0000000-0000-0000-0000-000000000002' from library_acks a join library_items i on i.id = a.item_id), 'lu et compris enregistré à la bonne version');
+insert into library_acks (item_id, user_id) select v::uuid, 'a0000000-0000-0000-0000-000000000003' from ctx where k='item' on conflict (item_id, user_id) do nothing;
+select _as('a0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 1 from library_acks) and not exists (select 1 from library_acks where user_id = 'a0000000-0000-0000-0000-000000000003'), 'dirigeant voit qui a lu ; pas de confirmation au nom d''un autre');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from mandatory_reads) and (select count(*) = 0 from library_acks), 'B isolé des lectures de A');
+select _fails($$insert into library_acks (item_id) select v::uuid from ctx where k='item'$$, 'B ne confirme pas une fiche de A');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();

@@ -149,3 +149,24 @@ describe('heures sup', () => {
     expect(t).toEqual([{ user_id: 'a', hours: 3.5, count: 2 }, { user_id: 'b', hours: 1, count: 1 }]);
   });
 });
+
+import { dayLabel, linesTotal, readySms, remaining } from '../src/lib/orders';
+describe('commandes clients', () => {
+  it('calcule total et reste à payer', () => {
+    expect(linesTotal([{ label: 'Fraisier', qty: 2, price: 32.5 }, { label: 'Bougies', qty: 1, price: null }])).toBe(65);
+    expect(linesTotal([{ label: 'Intervention', qty: 1, price: null }])).toBeNull();
+    expect(remaining(65, 20)).toBe(45);
+    expect(remaining(10, 20)).toBe(0);
+    expect(remaining(null, 5)).toBeNull();
+  });
+  it('libelle les jours', () => {
+    const now = new Date(2026, 11, 21, 9);
+    expect(dayLabel(new Date(2026, 11, 21, 18).toISOString(), now)).toBe("Aujourd'hui");
+    expect(dayLabel(new Date(2026, 11, 22, 8).toISOString(), now)).toBe('Demain');
+    expect(dayLabel(new Date(2026, 11, 20, 8).toISOString(), now)).toBe('En retard');
+  });
+  it('rédige le SMS « prête »', () => {
+    expect(readySms('Café Lumière', { client_name: 'Mme Martin', total: 32, deposit: 10 })).toContain('22,00 €');
+    expect(readySms('Café Lumière', { client_name: 'Mme Martin', total: null, deposit: null })).not.toContain('€');
+  });
+});

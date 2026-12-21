@@ -56,6 +56,8 @@ export default function Ops() {
       ) : null}
       <Row icon="calendar-outline" title="Planning de l'équipe" subtitle="Créneaux, et synchronisation avec votre calendrier"
         onPress={() => router.push('/ops/planning')} />
+      <Label>Clients</Label>
+      <Row icon="receipt-outline" title="Commandes clients" subtitle="Commandes, livraisons, interventions, signature" onPress={() => router.push('/orders')} />
       <Label>Stock</Label>
       <Row icon="cube-outline" title="Stock et commandes" subtitle="Produits, quantités, à recommander, fournisseurs" onPress={() => router.push('/stock')} />
       <Label>Équipe</Label>

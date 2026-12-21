@@ -31,6 +31,7 @@ export default function Notifications() {
     if (n.kind === 'stock') router.push(`/stock/${n.ref_id}`);
     if (n.kind === 'leave') router.push('/rh/conges');
     if (n.kind === 'overtime') router.push('/rh/heures-sup');
+    if (n.kind === 'order') router.push(n.ref_id ? `/orders/${n.ref_id}` : '/orders');
   }
 
   return (
@@ -38,7 +39,7 @@ export default function Notifications() {
       <Stack.Screen options={{ title: 'Notifications' }} />
       {!data?.length ? <Empty icon="notifications-off-outline" text="Aucune notification." /> : data.map((n) => (
         <Row key={n.id} onPress={() => open(n)} title={n.title}
-          icon={n.kind === 'library' ? 'document-text-outline' : n.kind === 'task' ? 'checkmark-done-outline' : n.kind === 'temperature' ? 'thermometer-outline' : n.kind === 'shift' ? 'calendar-outline' : n.kind === 'stock' ? 'cube-outline' : n.kind === 'leave' ? 'airplane-outline' : n.kind === 'overtime' ? 'time-outline' : 'swap-horizontal-outline'}
+          icon={n.kind === 'library' ? 'document-text-outline' : n.kind === 'task' ? 'checkmark-done-outline' : n.kind === 'temperature' ? 'thermometer-outline' : n.kind === 'shift' ? 'calendar-outline' : n.kind === 'stock' ? 'cube-outline' : n.kind === 'leave' ? 'airplane-outline' : n.kind === 'overtime' ? 'time-outline' : n.kind === 'order' ? 'receipt-outline' : 'swap-horizontal-outline'}
           subtitle={`${new Date(n.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}${n.body ? ` · ${n.body}` : ''}`}
           right={!n.read_at ? undefined : null} />
       ))}

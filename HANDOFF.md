@@ -246,6 +246,26 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Les deux discussions travaillent sur la même branche `claude/intelligent-keller-w6pvrf` : `git pull --no-rebase` avant chaque tâche et avant push, pas de `--force`. Règle ajoutée dans CLAUDE.md.
 - La discussion Site doit créer une GitHub Action qui met relio.expo.app en ligne à chaque push. Identifiant nécessaire : secret GitHub `EXPO_TOKEN`, que l'utilisateur crée sur expo.dev.
 
+## 6 decies. Commandes clients, lecture obligatoire, tableau de bord (21/12/2026, toujours v1.1.0)
+- Demande : « continue à rechercher des trucs à ajouter ».
+- **Commandes clients** (`customer_orders`, migration `20261221001000_orders_reads.sql`, appliquée en prod sous le nom `orders_reads`). Servent aux gâteaux sur commande, au traiteur et aux interventions de plombier.
+  - Contenu : client, téléphone, adresse, date/heure, lignes (quantité, prix facultatif), total auto, acompte, reste à payer, note, responsable.
+  - Statuts : à préparer, prête, livrée, annulée.
+  - **Signature du client au doigt** (`src/components/SignaturePad.tsx`) : chemin SVG en repère 1000×400, stocké en texte.
+  - « Prête » propose un SMS pré-rédigé au client (`readySms`). Appeler, SMS et itinéraire en un geste.
+  - Notification au responsable assigné (kind `order`). Rappel chaque soir à 16 h UTC des commandes du lendemain : `private.orders_reminder()`, job pg_cron `relio-orders-reminder`.
+  - RLS : tous les membres lisent, créent et modifient ; suppression par l'auteur ou `ops_manage`.
+  - Écrans `src/app/orders/` (liste par jour, édition, détail), helpers `src/lib/orders.ts`.
+- **Lecture obligatoire** (`mandatory_reads`, `library_acks`) :
+  - un responsable (`ops_manage`) rend une fiche obligatoire avec l'icône mégaphone, et toute l'équipe est notifiée ;
+  - chacun confirme « J'ai lu et compris » ; la confirmation est liée à la **version** de la fiche, donc une modification redemande la lecture ;
+  - le responsable voit « Lu et compris : X/Y » et qui manque ;
+  - l'Accueil affiche « À lire obligatoirement ».
+- **Tableau de bord dirigeant/responsable** sur l'Accueil : commandes du jour, à valider (congés + heures sup), stock bas, tâches en retard.
+- Tests DB ajoutés (isolation, droits, notifications, rappel) et tests unitaires.
+- Pas encore d'outils Claude (MCP) pour les commandes.
+- À adapter pour le web (discussion Site) : DateTimePicker dans `orders/edit.tsx`, Modal de signature (PanResponder, qui doit marcher à la souris).
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
