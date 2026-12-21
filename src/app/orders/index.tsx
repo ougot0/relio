@@ -1,8 +1,8 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Body, Card, Chip, Empty, HeaderButton, Input, Label, Screen } from '../../components/ui';
-import { ORDER_STATUS, dayLabel, statusColor, type CustomerOrder } from '../../lib/orders';
+import { Badge, Body, Button, Card, Chip, Empty, HeaderButton, Input, Label, Screen } from '../../components/ui';
+import { ORDER_STATUS, dayLabel, orderSummary, orderTitle, statusColor, type CustomerOrder } from '../../lib/orders';
 import { fmtEuro } from '../../lib/stock';
 import { supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
@@ -28,7 +28,7 @@ export default function Orders() {
   const open = (o: CustomerOrder) => o.status === 'a_preparer' || o.status === 'prete';
   const list = (data ?? [])
     .filter((o) => (filter === 'avenir' ? open(o) : !open(o)))
-    .filter((o) => !q || `${o.client_name} ${o.lines.map((l) => l.label).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+    .filter((o) => !q || `${o.client_name} ${o.description} ${o.lines.map((l) => l.label).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
   if (filter === 'terminees') list.reverse();
   const groups: { day: string; items: CustomerOrder[] }[] = [];
   for (const o of list) {
@@ -47,24 +47,25 @@ export default function Orders() {
         <View style={{ alignItems: 'center' }}><Body style={{ fontSize: 24, fontWeight: '700' }}>{(data ?? []).filter(open).length}</Body><Body muted style={{ fontSize: 13 }}>À venir</Body></View>
         <View style={{ alignItems: 'center' }}><Body style={{ fontSize: 24, fontWeight: '700', color: late ? c.danger : c.text }}>{late}</Body><Body muted style={{ fontSize: 13 }}>En retard</Body></View>
       </Card>
+      <Button icon="add" title="Ajouter une commande" onPress={() => router.push('/orders/edit')} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label="À venir" active={filter === 'avenir'} onPress={() => setFilter('avenir')} />
         <Chip label="Terminées" active={filter === 'terminees'} onPress={() => setFilter('terminees')} />
       </View>
       <Input placeholder="Rechercher un client, un produit…" value={q} onChangeText={setQ} />
-      {!groups.length ? <Empty icon="receipt-outline" text={filter === 'avenir' ? 'Aucune commande à venir. Touchez + pour en ajouter une.' : 'Aucune commande terminée.'} /> : groups.map((g) => (
+      {!groups.length ? <Empty icon="receipt-outline" text={filter === 'avenir' ? 'Aucune commande à venir.' : 'Aucune commande terminée.'} /> : groups.map((g) => (
         <View key={g.day} style={{ gap: 8 }}>
           <Label>{g.day}</Label>
           {g.items.map((o) => (
             <Card key={o.id} onPress={() => router.push(`/orders/${o.id}`)} style={{ gap: 4 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <Body style={{ fontWeight: '600', fontSize: 16, flex: 1 }} >{new Date(o.due_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · {o.client_name}</Body>
+                <Body style={{ fontWeight: '600', fontSize: 16, flex: 1 }} >{new Date(o.due_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · {orderTitle(o)}</Body>
                 <Badge label={ORDER_STATUS[o.status]} color={statusColor(c, o.status)} />
               </View>
-              <Body muted>{o.lines.map((l) => `${l.qty} × ${l.label}`).join(', ') || o.note || 'Sans détail'}</Body>
-              <Body muted style={{ fontSize: 13 }}>
+              {orderSummary(o) ? <Body muted>{orderSummary(o)}</Body> : null}
+              {o.total != null || o.deposit || o.assigned_to ? <Body muted style={{ fontSize: 13 }}>
                 {[o.total != null ? fmtEuro(o.total) : '', o.deposit ? `acompte ${fmtEuro(o.deposit)}` : '', o.assigned_to ? memberName(o.assigned_to) : ''].filter(Boolean).join(' · ')}
-              </Body>
+              </Body> : null}
             </Card>
           ))}
         </View>

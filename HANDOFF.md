@@ -266,6 +266,22 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Pas encore d'outils Claude (MCP) pour les commandes.
 - À adapter pour le web (discussion Site) : DateTimePicker dans `orders/edit.tsx`, Modal de signature (PanResponder, qui doit marcher à la souris).
 
+## 6 undecies. Commandes simplifiées et style plus clair (21/12/2026, toujours v1.1.0)
+- **Demande** : « faut pas que tout soit obligatoire ». Une commande = la date, pour qui et une description (ex. « gâteau mangue passion, 8-10 personnes »).
+- **Migration** `20261221001100_orders_simple.sql`, appliquée en prod sous le nom `orders_simple` :
+  - `client_name` peut être vide ;
+  - nouvelles colonnes `description` (≤1000) et `servings` (≤30).
+- **Formulaire** `orders/edit.tsx` :
+  - champs visibles : Pour le, Pour qui ?, Description, et des boutons pour le nombre de personnes (2-4 … 20+ pers.) ;
+  - le reste est rangé dans « Plus de détails (facultatif) » : téléphone, adresse, prix, acompte, note, qui s'en occupe ;
+  - il n'y a plus d'éditeur de lignes (les anciennes lignes restent affichées).
+- `orderTitle` / `orderSummary` dans `src/lib/orders.ts`.
+- **Style plus clair et sobre**, mode clair seulement (`src/theme.ts`) :
+  - fond sable `#F4EFE7`, cartes crème `#FBF9F5`, texte brun encre `#2F2A24` ;
+  - boutons principaux brun doux `#5A4D40` au lieu du noir, champagne `#B0916A` ;
+  - boutons arrondis en pilule, cartes plus arrondies, intitulés de section en champagne, icônes de ligne rondes.
+  - Captures : `store/style-clair-*.png`.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

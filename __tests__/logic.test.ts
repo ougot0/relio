@@ -170,3 +170,14 @@ describe('commandes clients', () => {
     expect(readySms('Café Lumière', { client_name: 'Mme Martin', total: null, deposit: null })).not.toContain('€');
   });
 });
+
+import { orderSummary, orderTitle } from '../src/lib/orders';
+describe('commandes simplifiées', () => {
+  it('titre et résumé sans client', () => {
+    expect(orderTitle({ client_name: '', description: 'Gâteau mangue passion' })).toBe('Gâteau mangue passion');
+    expect(orderTitle({ client_name: 'Léa', description: 'Fraisier' })).toBe('Léa');
+    expect(orderTitle({ client_name: '', description: '' })).toBe('Commande');
+    expect(orderSummary({ client_name: 'Léa', description: 'Fraisier', servings: '8-10 pers.', lines: [] })).toBe('Fraisier · 8-10 pers.');
+    expect(readySms('Café', { client_name: '', total: null, deposit: null })).toMatch(/^Bonjour, /);
+  });
+});

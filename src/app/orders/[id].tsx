@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Linking, Modal, Platform, SafeAreaView, View } from 'react-native';
 import { SignaturePad, SignatureView } from '../../components/SignaturePad';
 import { Badge, Body, Button, Card, Empty, HeaderButton, Input, Label, Loading, Screen, Title } from '../../components/ui';
-import { ORDER_STATUS, readySms, remaining, statusColor, type CustomerOrder, type OrderStatus } from '../../lib/orders';
+import { ORDER_STATUS, orderTitle, readySms, remaining, statusColor, type CustomerOrder, type OrderStatus } from '../../lib/orders';
 import { fmtEuro } from '../../lib/stock';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
@@ -38,7 +38,7 @@ export default function OrderDetail() {
   function setStatus(s: OrderStatus) {
     update({ status: s });
     if (s === 'prete' && tel) {
-      Alert.alert('Prévenir le client ?', `Envoyer un SMS à ${order.client_name} pour dire que c'est prêt.`, [
+      Alert.alert('Prévenir le client ?', 'Envoyer un SMS pour dire que c\u2019est prêt.', [
         { text: 'Plus tard', style: 'cancel' },
         { text: 'Envoyer le SMS', onPress: () => Linking.openURL(`sms:${tel}${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(readySms(company!.name, order))}`) },
       ]);
@@ -55,7 +55,7 @@ export default function OrderDetail() {
   }
   async function signed(path: string) {
     setSigning(false);
-    await update({ signature: path, signed_by: signer.trim() || order.client_name, status: 'livree' });
+    await update({ signature: path, signed_by: signer.trim() || order.client_name || 'Client', status: 'livree' });
   }
 
   return (
@@ -68,7 +68,7 @@ export default function OrderDetail() {
       ) }} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Title sub={new Date(order.due_at).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}>{order.client_name}</Title>
+          <Title sub={new Date(order.due_at).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}>{orderTitle(order)}</Title>
         </View>
         <Badge label={ORDER_STATUS[order.status]} color={statusColor(c, order.status)} />
       </View>
@@ -81,22 +81,27 @@ export default function OrderDetail() {
         </View>
       ) : null}
 
-      <Label>Contenu</Label>
-      <Card style={{ gap: 6 }}>
+      {order.description || order.servings ? (
+        <Card style={{ gap: 6 }}>
+          {order.description && orderTitle(order) !== order.description.trim() ? <Body style={{ fontSize: 17 }}>{order.description}</Body> : null}
+          {order.servings ? <Body muted>{order.servings}</Body> : null}
+        </Card>
+      ) : null}
+      {order.lines.length || order.total != null ? <Card style={{ gap: 6 }}>
         {order.lines.length ? order.lines.map((l, i) => (
           <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <Body style={{ flex: 1 }}>{l.qty} × {l.label}</Body>
             {l.price != null ? <Body muted>{fmtEuro(l.qty * l.price)}</Body> : null}
           </View>
-        )) : <Body muted>Aucune ligne.</Body>}
+        )) : null}
         {order.total != null ? (
-          <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 6, gap: 2 }}>
+          <View style={{ borderTopWidth: order.lines.length ? 1 : 0, borderTopColor: c.border, paddingTop: order.lines.length ? 6 : 0, gap: 2 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>Total</Body><Body style={{ fontWeight: '700' }}>{fmtEuro(order.total)}</Body></View>
             {order.deposit ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Body muted>Acompte versé</Body><Body muted>− {fmtEuro(order.deposit)}</Body></View> : null}
             {rest != null && order.deposit ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Body style={{ fontWeight: '600' }}>Reste à payer</Body><Body style={{ fontWeight: '600' }}>{fmtEuro(rest)}</Body></View> : null}
           </View>
         ) : null}
-      </Card>
+      </Card> : null}
       {order.note ? <Card><Body>{order.note}</Body></Card> : null}
       {order.address ? <Body muted>Adresse : {order.address}</Body> : null}
       <Body muted>{order.assigned_to ? `Pris en charge par ${memberName(order.assigned_to)}` : 'Personne n\u2019est encore assigné'} · créée par {memberName(order.created_by)}</Body>

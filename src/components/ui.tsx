@@ -29,16 +29,16 @@ export function Title({ children, sub }: { children: ReactNode; sub?: string }) 
   const c = useColors();
   return (
     <View style={{ gap: 4, marginBottom: space.sm }}>
-      <Text style={{ fontFamily: display, fontSize: 32, color: c.text, letterSpacing: -0.3 }}>{children}</Text>
+      <Text style={{ fontFamily: display, fontSize: 30, color: c.text, letterSpacing: -0.2, lineHeight: 36 }}>{children}</Text>
       {sub ? <Text style={{ fontSize: 15, color: c.muted, lineHeight: 21 }}>{sub}</Text> : null}
-      <View style={{ width: 28, height: 1.5, backgroundColor: c.gold, marginTop: 8 }} />
+      <View style={{ width: 24, height: 1, backgroundColor: c.gold, marginTop: 10 }} />
     </View>
   );
 }
 
 export function Label({ children }: { children: ReactNode }) {
   const c = useColors();
-  return <Text style={{ fontSize: 11, fontWeight: '600', color: c.muted, textTransform: 'uppercase', letterSpacing: 1.6, marginTop: space.md }}>{children}</Text>;
+  return <Text style={{ fontSize: 11, fontWeight: '600', color: c.gold, textTransform: 'uppercase', letterSpacing: 1.8, marginTop: space.lg }}>{children}</Text>;
 }
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: object }) {
@@ -63,7 +63,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       {loading ? <ActivityIndicator color={fg} /> : (
         <>
           {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-          <Text style={{ color: fg, fontSize: 16, fontWeight: '600', letterSpacing: 0.3 }}>{title}</Text>
+          <Text style={{ color: fg, fontSize: 16, fontWeight: '600', letterSpacing: 0.4 }}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -88,7 +88,7 @@ export function Input(props: TextInputProps & { label?: string }) {
 
 export function Card({ children, onPress, style }: { children: ReactNode; onPress?: () => void; style?: ViewStyle }) {
   const c = useColors();
-  const s = [styles.card, { backgroundColor: c.card, borderColor: c.border, shadowColor: '#000' }, style];
+  const s = [styles.card, { backgroundColor: c.card, borderColor: c.border, shadowColor: '#5A4D40' }, style];
   return onPress ? (
     <Pressable onPress={onPress} style={({ pressed }) => [...s, { opacity: pressed ? 0.7 : 1 }]}>{children}</Pressable>
   ) : <View style={s}>{children}</View>;
@@ -101,7 +101,7 @@ export function Row({ icon, leading, title, subtitle, right, onPress, tint }: {
   return (
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
       {leading ?? (icon ? (
-        <View style={[styles.iconBox, { backgroundColor: c.soft }]}><Ionicons name={icon} size={20} color={tint ?? c.accent} /></View>
+        <View style={[styles.iconBox, { backgroundColor: c.soft }]}><Ionicons name={icon} size={19} color={tint ?? c.gold} /></View>
       ) : null)}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: c.text }} numberOfLines={1}>{title}</Text>
@@ -167,9 +167,9 @@ export function HeaderButton({ icon, onPress, label }: { icon: IconName; onPress
 }
 
 const styles = StyleSheet.create({
-  btn: { height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: space.lg },
+  btn: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: space.lg },
   input: { height: 50, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, fontSize: 16 },
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, shadowOpacity: 0.04, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
-  iconBox: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } },
+  iconBox: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   chip: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -263,6 +263,9 @@ update customer_orders set status = 'livree', signature = 'M0 0 L10 10', signed_
 select _check((select status = 'livree' and signed_at is not null from customer_orders), 'employé livre et fait signer');
 delete from customer_orders where client_name = 'Mme Martin';
 select _check((select count(*) = 1 from customer_orders), 'commande toujours là');
+insert into customer_orders (company_id, due_at, description, servings) select v::uuid, now() + interval '3 days', 'Gâteau mangue passion', '8-10 pers.' from ctx where k='A';
+select _check((select count(*) = 1 from customer_orders where client_name = '' and servings = '8-10 pers.'), 'commande minimale sans client');
+delete from customer_orders where description = 'Gâteau mangue passion';
 update customer_orders set status = 'a_preparer';
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
