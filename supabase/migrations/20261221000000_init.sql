@@ -368,7 +368,7 @@ create trigger handovers_notify after insert on public.handovers for each row ex
 
 -- ───────────── RPC
 create or replace function public.gen_invite_code() returns text
-language plpgsql volatile as $$
+language plpgsql volatile set search_path = public, extensions as $$
 declare alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; b bytea := gen_random_bytes(10); s text := ''; i int;
 begin
   for i in 0..9 loop s := s || substr(alphabet, (get_byte(b, i) % 32) + 1, 1); end loop;

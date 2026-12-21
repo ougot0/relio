@@ -11,6 +11,6 @@ $AS "$BIN/pg_ctl" -D "$TMP/db" -o "-p $PORT -k $TMP" -o "-c wal_level=logical" -
 trap '$AS "$BIN/pg_ctl" -D "$TMP/db" -m immediate stop >/dev/null; rm -rf "$TMP"' EXIT
 P="psql -h $TMP -p $PORT -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 $P -f stub_supabase.sql
-$P -f ../migrations/*.sql
+for f in ../migrations/*.sql; do $P -f "$f"; done
 $P -o /dev/null -f rls_test.sql
 echo "✅ Tests base de données réussis"

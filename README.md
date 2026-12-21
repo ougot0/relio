@@ -27,7 +27,9 @@ supabase/tests      tests SQL d'isolation et de permissions (Postgres 16 jetable
 
 L'isolation est assurée **côté serveur** : chaque table porte `company_id`, et la RLS n'autorise que les membres de l'entreprise. Les fichiers sont dans des buckets privés, sous des dossiers `<company_id>/…`, et lus via des URL signées. Les opérations sensibles (création d'entreprise, invitations, adhésion, rôles) passent par des fonctions RPC `security definer` qui vérifient les droits.
 
-## 1. Supabase *(identifiants externes requis)*
+## 1. Supabase
+
+**Déjà fait** : projet `Relio` (région Paris, `gvfmafzxrdugmsffaofe`), les deux migrations appliquées, URL et clé publishable dans `eas.json` (clé publique par conception ; la sécurité repose sur la RLS). Pour un autre projet :
 
 1. Créez un projet sur supabase.com.
 2. Appliquez le schéma : `npx supabase link --project-ref <ref>` puis `npx supabase db push`, ou collez `supabase/migrations/*.sql` dans l'éditeur SQL.
@@ -49,8 +51,6 @@ Ne versionnez jamais `.env` ni des clés `service_role` (déjà dans le `.gitign
 npm install
 npx eas-cli@latest login
 npx eas-cli@latest init                     # renseigne extra.eas.projectId (requis pour les push)
-npx eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://... --environment production --environment preview --environment development
-npx eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value ... --environment production --environment preview --environment development
 npx eas-cli@latest build --platform ios --profile development   # build de dev (Expo Go ne suffit pas : modules natifs)
 npx eas-cli@latest build --platform ios --profile production
 npx eas-cli@latest submit --platform ios
