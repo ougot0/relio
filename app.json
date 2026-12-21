@@ -50,6 +50,11 @@
         "projectId": "48a67e0d-a5fa-41b0-b32d-4dd9d053e2a8"
       }
     },
-    "owner": "yotam27"
+    "owner": "yotam27",
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

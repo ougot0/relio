@@ -17,7 +17,7 @@ export default function Auth() {
     try {
       await AsyncStorage.setItem('relio.intent', mode ?? 'employee');
       const creds = { email: email.trim().toLowerCase(), password };
-      const { data, error } = signUp ? await supabase.auth.signUp(creds) : await supabase.auth.signInWithPassword(creds);
+      const { data, error } = signUp ? await supabase.auth.signUp({ ...creds, options: process.env.EXPO_PUBLIC_WEB_URL ? { emailRedirectTo: `${process.env.EXPO_PUBLIC_WEB_URL}/confirmed` } : undefined }) : await supabase.auth.signInWithPassword(creds);
       if (error) throw error;
       if (signUp && !data.session) Alert.alert('Vérifiez vos e-mails', 'Un lien de confirmation vous a été envoyé.');
     } catch (e) {

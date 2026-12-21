@@ -19,6 +19,7 @@ function Gate() {
   useEffect(() => {
     if (loading || (session && cLoading)) return;
     const top = segments[0];
+    if (top === 'oauth' || top === 'confirmed') return; // pages web publiques
     if (!session) {
       if (top !== '(auth)') router.replace('/welcome');
     } else if (companies.length === 0) {

@@ -164,6 +164,24 @@ Retours de l'utilisateur après le premier test sur iPhone, et ce qui a été fa
 
 Vérifications v2 : typecheck OK, 6 tests unitaires OK, tests base de données OK (nouveaux : code sans tiret/espaces, isolation des catégories), bundle iOS exporté.
 
+
+### Suite des retours (même jour)
+| # | Retour | État |
+|---|---|---|
+| 15 | Exporter les recettes/fiches en **PDF**, avec en-tête discret mais visible : nom + logo de l'entreprise | ✅ `src/lib/pdf.ts` (expo-print + expo-sharing) : bouton « PDF » sur chaque fiche, feuille de partage iOS (enregistrer, imprimer, envoyer). Logo et photos intégrés en base64. **Nouveaux modules natifs → nécessite un build.** |
+| 16 | « Pas de bouton modification » sur les recettes | ✅ Gros bouton « Modifier » sur la fiche (avant : petite icône dans l'en-tête). |
+| 17 | Afficher « la recette a été modifiée par X » | ✅ Bandeau en haut de la fiche « Modifiée par X · date · version · voir l'historique » ; liste : « Modifiée/Créée par X ». |
+| 18 | **Connecteur Claude** : un ami ajoute Relio comme connecteur dans son Claude et lui donne un accès large | ✅ Serveur MCP déployé : fonction Edge `mcp` (`supabase/functions/mcp`, verify_jwt off, catalogue des catégories dans `catalog.ts` généré depuis `src/trades`). Outils : list_companies, search, list/get/create/update_library_item, create_category, list/create/update_task, list_members, list_channels, read_messages, post_message, create_handover. Tout passe par le jeton de l'utilisateur → RLS (isolation par entreprise + autorisations). Testé : métadonnées OK, 401 + `WWW-Authenticate` OK. |
+
+**Connecteur Claude : étapes restantes (côté utilisateur)**
+1. Supabase › Authentication › **OAuth Server** : activer, Authorization Path `/oauth/consent`, activer **Dynamic client registration** (aujourd'hui : « OAuth server is disabled »).
+2. Héberger la page de consentement (route web `src/app/oauth/consent.tsx`, + `src/app/confirmed.tsx` pour la confirmation d'e-mail) sur **EAS Hosting** : dans le dossier du code, `npx expo export --platform web` puis `npx eas-cli deploy --prod` → URL du type `https://relio.expo.app`.
+3. Supabase › Authentication › URL Configuration : **Site URL = cette URL** ; Redirect URLs : ajouter `https://<url>/confirmed` et `relio://`.
+4. Donner l'URL à Claude (Claude) pour la mettre dans `eas.json` (`EXPO_PUBLIC_WEB_URL`) → lien de confirmation d'e-mail vers `/confirmed`.
+5. Dans Claude (claude.ai) : Paramètres › Connecteurs › Ajouter un connecteur personnalisé › URL `https://gvfmafzxrdugmsffaofe.supabase.co/functions/v1/mcp` → page Relio → se connecter → Autoriser.
+
+Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le PDF (modules natifs) et les pages web nécessitent le build suivant.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
