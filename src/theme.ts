@@ -1,4 +1,6 @@
-import { useColorScheme } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
 
 // Identité Relio : sable clair et crème, brun doux, une touche de champagne. Sobre, clair et élégant.
 const light = {
@@ -13,8 +15,30 @@ const dark: typeof light = {
 };
 export type Colors = typeof light;
 
+/** Apparence choisie par l'utilisateur : automatique (réglage de l'iPhone), clair ou sombre. */
+export type ThemePref = 'auto' | 'light' | 'dark';
+const KEY = 'relio.theme';
+let pref: ThemePref = 'auto';
+const listeners = new Set<() => void>();
+function apply(p: ThemePref) {
+  pref = p;
+  try { Appearance.setColorScheme?.(p === 'auto' ? 'unspecified' : p); } catch { /* web : géré par useColors */ }
+  listeners.forEach((l) => l());
+}
+AsyncStorage.getItem(KEY).then((v) => { if (v === 'light' || v === 'dark') apply(v); }).catch(() => {});
+
+export function setThemePref(p: ThemePref) {
+  apply(p);
+  AsyncStorage.setItem(KEY, p).catch(() => {});
+}
+export function useThemePref(): ThemePref {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => pref, () => pref);
+}
+
 export function useColors(): Colors {
-  return useColorScheme() === 'dark' ? dark : light;
+  const system = useColorScheme();
+  const p = useThemePref();
+  return (p === 'auto' ? system : p) === 'dark' ? dark : light;
 }
 
 /** Police d'affichage (titres) : serif élégante intégrée à iOS. */
