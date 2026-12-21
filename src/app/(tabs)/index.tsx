@@ -94,6 +94,7 @@ export default function Home() {
           {data.toRead.map((m) => <Row key={m.item_id} icon="megaphone-outline" tint={c.gold} title={m.item!.title} subtitle="Lire puis confirmer « Lu et compris »" onPress={() => router.push(`/item/${m.item_id}`)} />)}
         </>
       ) : null}
+      <Row icon="list-outline" title="Programme" subtitle="Ce qu'il y a à faire aujourd'hui et demain" onPress={() => router.push('/program')} />
       <Row icon="receipt-outline" title="Commandes clients" subtitle={data?.ordersToday ? `${data.ordersToday} à préparer aujourd'hui` : 'Commandes, livraisons, interventions'} onPress={() => router.push('/orders')} />
       <Row icon="cube-outline" title="Stock" subtitle="Quantités, à recommander, commandes" onPress={() => router.push('/stock')} />
       <Row icon="time-outline" title="Heures sup" subtitle="Noter mes heures supplémentaires" onPress={() => router.push('/rh/heures-sup')} />

@@ -293,6 +293,22 @@ select _check((select count(*) = 1 from library_acks) and not exists (select 1 f
 select _as('b0000000-0000-0000-0000-000000000001');
 select _check((select count(*) = 0 from mandatory_reads) and (select count(*) = 0 from library_acks), 'B isolé des lectures de A');
 select _fails($$insert into library_acks (item_id) select v::uuid from ctx where k='item'$$, 'B ne confirme pas une fiche de A');
+-- Programme
+select _as('a0000000-0000-0000-0000-000000000003');
+insert into program_items (company_id, day, text, assignees) select v::uuid, current_date + 1, 'Crémeux passion Arno', array['a0000000-0000-0000-0000-000000000002'::uuid, 'b0000000-0000-0000-0000-000000000001'::uuid] from ctx where k='A';
+select _check((select assignees = array['a0000000-0000-0000-0000-000000000002'::uuid] from program_items), 'programme : seuls les membres sont cités');
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'program' and body = 'Crémeux passion Arno'), 'membre cité notifié');
+update program_items set done = true;
+select _check((select done and done_by = 'a0000000-0000-0000-0000-000000000002' from program_items), 'employé coche une ligne');
+delete from program_items;
+select _check((select count(*) = 1 from program_items), 'employé ne supprime pas la ligne d''un autre');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from program_items), 'B isolé du programme de A');
+select _fails($$insert into program_items (company_id, day, text) select v::uuid, current_date, 'x' from ctx where k='A'$$, 'programme chez une autre entreprise');
+select _as('a0000000-0000-0000-0000-000000000003');
+delete from program_items;
+select _check((select count(*) = 0 from program_items), 'responsable supprime sa ligne');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();

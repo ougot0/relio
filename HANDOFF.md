@@ -282,6 +282,17 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
   - boutons arrondis en pilule, cartes plus arrondies, intitulés de section en champagne, icônes de ligne rondes.
   - Captures : `store/style-clair-*.png`.
 
+## 6 duodecies. Apparence au choix et Programme (21/12/2026, toujours v1.1.0)
+- **Apparence** : Profil → Apparence propose Automatique, Clair ou Sombre.
+  - Le choix est enregistré sur l'appareil (AsyncStorage `relio.theme`), et `Appearance.setColorScheme` est appliqué pour les composants natifs.
+  - Code : `useThemePref` / `setThemePref` dans `src/theme.ts`.
+- **Programme** (`src/app/program.tsx`, Accueil → Programme) : ce qu'il y a à faire tel jour, en texte libre (ex. « Crémeux passion Yotam »).
+  - **Mentions sans @** : dès qu'on tape le début d'un prénom ou d'un nom, Relio propose les membres. En touchant une suggestion, le prénom est complété. Les prénoms écrits en entier sont aussi détectés.
+  - Code des mentions : `src/lib/mentions.ts`.
+  - Cocher fait / pas fait, reporter au lendemain, supprimer (auteur ou `ops_manage`), filtre « Moi », navigation par jour (Demain par défaut).
+  - Les membres cités sont notifiés (kind `program`).
+  - Table `program_items`, migration `20261221001200_program.sql` appliquée en prod sous le nom `program` ; le trigger ne garde que les membres de l'entreprise dans `assignees`.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

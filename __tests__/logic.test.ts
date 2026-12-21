@@ -181,3 +181,21 @@ describe('commandes simplifiées', () => {
     expect(readySms('Café', { client_name: '', total: null, deposit: null })).toMatch(/^Bonjour, /);
   });
 });
+
+import { applyPerson, currentWord, detectPeople, suggestPeople } from '../src/lib/mentions';
+describe('mentions sans @', () => {
+  const team = [{ id: '1', first: 'Yotam', last: 'Marec' }, { id: '2', first: 'Léa', last: 'Durand' }, { id: '3', first: 'Yanis', last: 'B' }];
+  it('propose dès la première lettre', () => {
+    expect(currentWord('Crémeux passion Y')).toBe('Y');
+    expect(suggestPeople('Crémeux passion Y', team).map((p) => p.id)).toEqual(['1', '3']);
+    expect(suggestPeople('Crémeux passion Yo', team).map((p) => p.id)).toEqual(['1']);
+    expect(suggestPeople('Ganache lea', team).map((p) => p.id)).toEqual([]);
+    expect(suggestPeople('Ganache le', team).map((p) => p.id)).toEqual(['2']);
+    expect(suggestPeople('Crémeux passion ', team)).toEqual([]);
+  });
+  it('complète et détecte les membres cités', () => {
+    expect(applyPerson('Crémeux passion Yo', team[0])).toBe('Crémeux passion Yotam ');
+    expect(detectPeople('Crémeux passion Yotam et Léa', team)).toEqual(['1', '2']);
+    expect(detectPeople('Crème yotamique', team)).toEqual([]);
+  });
+});
