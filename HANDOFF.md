@@ -91,19 +91,19 @@ l'entreprise ; les employés ne paient rien.
 ## 5. EN COURS : Apple
 - L'utilisateur a un compte **Apple Developer actif** et a déjà publié des applications.
 - Il est en train de créer l'app dans **App Store Connect**. Il demandait ce que sont l'« identifiant de lot » (bundle ID) et l'« UGS » (SKU) ; les explications sont en section 6.
-- **Bundle ID prévu** : `com.relio.app` (dans `app.json` → `ios.bundleIdentifier`). **Si Apple le refuse parce qu'il est déjà pris**, en choisir un autre, par exemple `com.<nom>.relio`, et **mettre à jour `app.json`** pour qu'il soit identique.
+- **Bundle ID** : `com.relio.app` était **déjà pris** (refusé par Apple). Nouveau choix : `fr.relioapp.ios` (dans `app.json` → `ios.bundleIdentifier`). **Si Apple le refuse parce qu'il est déjà pris**, en choisir un autre, par exemple `com.<nom>.relio`, et **mettre à jour `app.json`** pour qu'il soit identique.
 - **Team ID Apple** : `WJ2H3THJS4` (à mettre dans `eas.json` → `submit.production.ios.appleTeamId` au moment de `eas submit`).
-- Étape actuelle : enregistrement de l'identifiant `com.relio.app` (formulaire rempli, cocher Push Notifications puis Enregistrer).
+- Étape actuelle : enregistrement de l'identifiant `fr.relioapp.ios` (formulaire rempli, cocher Push Notifications puis Enregistrer).
 - **SKU** : référence interne libre, par exemple `RELIO-IOS-001`.
 
 ## 6. Pas à pas Apple (rappel)
 1. **Créer l'identifiant** : developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → « + ».
    - Choisir App IDs, puis App.
-   - Description : `Relio`. Bundle ID : **Explicit**, `com.relio.app`.
+   - Description : `Relio`. Bundle ID : **Explicit**, `fr.relioapp.ios`.
    - Cocher **Push Notifications**, puis Continue et Register.
 2. **Créer l'app** : App Store Connect → Apps → « + » → Nouvelle app.
    - Plateforme : iOS. Nom : `Relio` (s'il est pris, par exemple « Relio Équipe »). Langue principale : Français.
-   - Identifiant de lot : choisir `com.relio.app` dans la liste. UGS : `RELIO-IOS-001`. Accès utilisateur : accès complet.
+   - Identifiant de lot : choisir `fr.relioapp.ios` dans la liste. UGS : `RELIO-IOS-001`. Accès utilisateur : accès complet.
 3. **Ensuite, avec Claude** :
    - `npx eas-cli@latest login`, puis `eas init` : renseigne `extra.eas.projectId` dans `app.json`.
    - `eas build --platform ios --profile production` : EAS se connecte au compte Apple et crée les certificats et la clé push.

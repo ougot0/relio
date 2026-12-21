@@ -10,7 +10,7 @@
     "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#F6F6F8" },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.relio.app",
+      "bundleIdentifier": "fr.relioapp.ios",
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
         "NSCameraUsageDescription": "Relio utilise l'appareil photo pour joindre des photos aux messages et aux fiches.",
