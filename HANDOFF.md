@@ -196,6 +196,7 @@ Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le 
 - Connecteur Claude ✅ fonctionne (l'utilisateur s'est connecté ; les outils Relio sont visibles côté Claude).
 - Ajouts pour la validation Apple : **Supprimer mon compte** (Profil ; RPC `delete_my_account`, migration `20261221000400_delete_account.sql`, appliquée en prod ; les auteurs passent à NULL, les entreprises possédées sont supprimées), pages publiques **/privacy** et **/support** (e-mail de contact studioyotam@gmail.com, dans `src/lib/legal.ts`), ligne « Abonnement » masquée du Profil (abonnements non actifs, éviter un refus 3.1.1).
 - À faire par l'utilisateur : redéployer le site (`npx expo export --platform web --clear` puis `npx eas-cli deploy --prod`), build 5, puis remplir la fiche App Store Connect (textes fournis dans la conversation) et soumettre.
+- Captures App Store générées depuis les captures du compte démo (studioyotam+demo@gmail.com, entreprise « Pâtisserie Démo ») : `store/screenshots/iphone-6.9-*.png` (1320×2868) et `ipad-13-*.png` (2064×2752, cadre iPhone : risque de remarque Apple 2.3.3, idéalement remplacer par de vraies captures iPad).
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
