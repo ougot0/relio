@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { SocialButtons } from '../../components/SocialButtons';
 import { Body, Button, Input, Screen, Title } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
 
@@ -40,6 +41,7 @@ export default function Auth() {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Screen>
         <Title sub={mode === 'company' ? 'Espace entreprise' : 'Espace employé'}>{signUp ? 'Créer un compte' : 'Se connecter'}</Title>
+        <SocialButtons before={() => AsyncStorage.setItem('relio.intent', mode ?? 'employee')} />
         <Input label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
         <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry textContentType={signUp ? 'newPassword' : 'password'} />
         <Button title={signUp ? 'Créer mon compte' : 'Se connecter'} onPress={submit} loading={busy} disabled={!email || password.length < 6} />

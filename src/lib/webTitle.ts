@@ -19,7 +19,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/admin\/subscription/, 'Abonnement'], [/^\/privacy/, 'Confidentialité'], [/^\/support/, 'Assistance'],
   [/^\/orders\/edit/, 'Commande client'], [/^\/orders\/./, 'Commande client'], [/^\/orders/, 'Commandes clients'],
   [/^\/program/, 'Programme'],
-  [/^\/oauth/, 'Autoriser Claude'], [/^\/reset-password/, 'Nouveau mot de passe'],
+  [/^\/oauth/, 'Autoriser Claude'], [/^\/reset-password/, 'Nouveau mot de passe'], [/^\/auth-callback/, 'Connexion'],
 ];
 
 export function titleFor(path: string) {

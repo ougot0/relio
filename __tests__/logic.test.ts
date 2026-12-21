@@ -250,3 +250,12 @@ describe('métiers', () => {
     expect(suggestEmoji('Vidange moteur')).toBe('🛢️');
   });
 });
+
+describe('retour OAuth', () => {
+  const { parseAuthUrl } = require('../src/lib/authUrl');
+  it('lit les jetons du fragment et le code PKCE', () => {
+    expect(parseAuthUrl('relio://auth-callback#access_token=a&refresh_token=r&token_type=bearer')).toMatchObject({ access_token: 'a', refresh_token: 'r' });
+    expect(parseAuthUrl('https://relio.expo.app/auth-callback?code=xyz')).toMatchObject({ code: 'xyz' });
+    expect(parseAuthUrl('https://relio.expo.app/auth-callback?error=access_denied&error_description=Refus')).toMatchObject({ error: 'Refus' });
+  });
+});

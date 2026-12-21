@@ -23,7 +23,7 @@ function Gate() {
   useEffect(() => {
     if (loading || (session && cLoading)) return;
     const top = segments[0];
-    if (top === 'oauth' || top === 'confirmed' || top === 'privacy' || top === 'support' || top === '+not-found' || top === 'reset-password') return; // pages web publiques
+    if (top === 'oauth' || top === 'confirmed' || top === 'privacy' || top === 'support' || top === '+not-found' || top === 'reset-password' || top === 'auth-callback') return; // pages web publiques
     if (!session) {
       if (top !== '(auth)') router.replace('/welcome');
     } else if (companies.length === 0) {
@@ -38,7 +38,7 @@ function Gate() {
 
   useWebTitle();
   const top = segments[0] as string | undefined;
-  const shell = !!session && companies.length > 0 && !['(auth)', 'onboarding', 'oauth', 'confirmed', '+not-found', 'reset-password'].includes(top ?? '');
+  const shell = !!session && companies.length > 0 && !['(auth)', 'onboarding', 'oauth', 'confirmed', '+not-found', 'reset-password', 'auth-callback'].includes(top ?? '');
 
   if (loading) return <Loading />;
   return (

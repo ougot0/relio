@@ -312,6 +312,10 @@ select _fails($$insert into program_items (company_id, day, text) select v::uuid
 select _as('a0000000-0000-0000-0000-000000000003');
 delete from program_items;
 select _check((select count(*) = 0 from program_items), 'responsable supprime sa ligne');
+-- Connexion Google / Apple : prénom et nom repris du fournisseur
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values ('d0000000-0000-0000-0000-000000000009', 'g@test.fr', '{"full_name":"Yotam Ben David","avatar_url":"x"}');
+select _check((select first_name = 'Yotam' and last_name = 'Ben David' from profiles where id = 'd0000000-0000-0000-0000-000000000009'), 'profil Google : prénom et nom');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();

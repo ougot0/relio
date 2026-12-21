@@ -24,6 +24,7 @@ export function errorMessage(e: unknown): string {
   if (/Password should be/i.test(msg)) return 'Le mot de passe doit contenir au moins 6 caractères.';
   if (/Email not confirmed/i.test(msg)) return 'Confirmez votre e-mail avant de vous connecter.';
   if (/row-level security|permission denied/i.test(msg)) return "Vous n'avez pas l'autorisation pour cette action.";
+  if (/provider is not enabled|Unsupported provider/i.test(msg)) return "Cette méthode de connexion n'est pas encore activée. Utilisez votre e-mail.";
   if (/network|fetch/i.test(msg)) return 'Connexion impossible. Vérifiez votre réseau.';
   return msg;
 }

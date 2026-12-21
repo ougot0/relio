@@ -311,7 +311,22 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Le hub Opérations utilise `hasFood`, qui couvre les 13 métiers alimentaires, au lieu de pâtissier et cuisinier codés en dur.
 - SQL : migration `20261221001300_trades.sql` (appliquée en prod sous le nom `trades`). `sync_trade_channels()` contient les libellés de canal des 33 métiers. Un test base de données vérifie les canaux « Électricité » et « Interventions à domicile ».
 - Catalogue MCP régénéré, mais pas redéployé.
-- **Suivant, demandé par l'utilisateur** : connexion avec Google et Apple sur l'écran de connexion.
+
+## 6 quindecies. Connexion avec Apple et Google
+- Écran `(auth)/auth.tsx` : `SocialButtons` affiche « Continuer avec Apple » (en premier, comme Apple l'exige), puis « Continuer avec Google », puis « ou avec votre e-mail ». Capture : `store/connexion-google-apple.png`.
+- `src/lib/socialAuth.ts` :
+  - **Apple sur iPhone** : connexion native avec `expo-apple-authentication`, un nonce en SHA-256 (`expo-crypto`), puis `signInWithIdToken`. Comme Apple ne donne le nom qu'une seule fois, il est copié dans le profil s'il est vide.
+  - **Google** (et Apple sur le web) : `signInWithOAuth`. Sur iPhone, `expo-web-browser` ouvre `openAuthSessionAsync` avec un retour vers `relio://auth-callback`. Sur le web, le retour se fait vers `/auth-callback`.
+- `src/lib/authUrl.ts` lit les jetons (après #) ou le code PKCE d'une URL de retour ; il est testé.
+- Route publique `src/app/auth-callback.tsx`, ajoutée à la liste publique du Gate et à `webTitle`.
+- Sur le web, Apple est caché tant que `EXPO_PUBLIC_APPLE_WEB=1` n'est pas défini (il faut alors un Services ID et une clé .p8).
+- `app.json` : `ios.usesAppleSignIn: true` et les plugins `expo-apple-authentication` et `expo-web-browser`. **Nouveau build iPhone obligatoire.** EAS synchronise tout seul la capacité « Sign in with Apple » de l'App ID.
+- SQL : migration `20261221001400_social_login.sql` (appliquée en prod sous le nom `social_login`). `handle_new_user()` remplit le prénom et le nom à partir de `full_name`, `name`, `given_name` ou `family_name`. Un test base de données le vérifie.
+- **À faire par l'utilisateur, dans le tableau de bord Supabase** (les secrets ne passent jamais par le chat) :
+  1. Authentication → Sign In / Providers → **Apple** : activer, puis mettre `fr.relioapp.ios` dans « Client IDs ». Aucune clé secrète n'est nécessaire pour la connexion native sur iPhone.
+  2. Google Cloud Console → créer un ID client OAuth de type « Application Web », avec l'URI de redirection `https://gvfmafzxrdugmsffaofe.supabase.co/auth/v1/callback`. Supabase → Providers → **Google** : activer, puis coller l'ID client et le code secret.
+  3. Authentication → URL Configuration → Redirect URLs : ajouter `relio://auth-callback` et `https://relio.expo.app/auth-callback`.
+- Si un fournisseur n'est pas encore activé, l'app affiche « Cette méthode de connexion n'est pas encore activée. Utilisez votre e-mail. »
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
