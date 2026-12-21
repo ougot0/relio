@@ -1,0 +1,63 @@
+import { Stack, router, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Text, View } from 'react-native';
+import { Loading } from '../components/ui';
+import { registerPush } from '../lib/push';
+import { isConfigured } from '../lib/supabase';
+import { AuthProvider, useAuth } from '../providers/AuthProvider';
+import { CompanyProvider, useCompany } from '../providers/CompanyProvider';
+import { useColors } from '../theme';
+
+function Gate() {
+  const { session, loading } = useAuth();
+  const { companies, loading: cLoading } = useCompany();
+  const segments = useSegments();
+  const c = useColors();
+
+  useEffect(() => {
+    if (loading || (session && cLoading)) return;
+    const top = segments[0];
+    if (!session) {
+      if (top !== '(auth)') router.replace('/welcome');
+    } else if (companies.length === 0) {
+      if (top !== 'onboarding') router.replace('/onboarding');
+    } else if (top === '(auth)' || top === 'onboarding') {
+      router.replace('/');
+    }
+  }, [session, loading, cLoading, companies.length, segments]);
+
+  useEffect(() => { if (session) registerPush(session.user.id); }, [session]);
+
+  if (loading) return <Loading />;
+  return (
+    <Stack screenOptions={{
+      headerTintColor: c.accent, headerStyle: { backgroundColor: c.bg }, headerTitleStyle: { color: c.text },
+      headerShadowVisible: false, contentStyle: { backgroundColor: c.bg }, headerBackButtonDisplayMode: 'minimal',
+    }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  if (!isConfigured) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Text style={{ fontSize: 16, textAlign: 'center' }}>
+          Configuration manquante : définissez EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY (voir README).
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <AuthProvider>
+      <CompanyProvider>
+        <StatusBar style="auto" />
+        <Gate />
+      </CompanyProvider>
+    </AuthProvider>
+  );
+}

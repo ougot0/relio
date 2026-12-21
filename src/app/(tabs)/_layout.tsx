@@ -1,0 +1,30 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import type { IconName } from '../../components/ui';
+import { useColors } from '../../theme';
+
+const TABS: { name: string; title: string; icon: IconName }[] = [
+  { name: 'index', title: 'Accueil', icon: 'home-outline' },
+  { name: 'messages', title: 'Messages', icon: 'chatbubbles-outline' },
+  { name: 'library', title: 'Bibliothèque', icon: 'library-outline' },
+  { name: 'tasks', title: 'Tâches', icon: 'checkmark-done-outline' },
+  { name: 'profile', title: 'Profil', icon: 'person-circle-outline' },
+];
+
+export default function TabsLayout() {
+  const c = useColors();
+  return (
+    <Tabs screenOptions={{
+      tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted,
+      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
+      headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerTitleStyle: { color: c.text },
+    }}>
+      {TABS.map((t) => (
+        <Tabs.Screen key={t.name} name={t.name} options={{
+          title: t.title,
+          tabBarIcon: ({ color, size }) => <Ionicons name={t.icon} color={color as string} size={size} />,
+        }} />
+      ))}
+    </Tabs>
+  );
+}

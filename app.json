@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Relio",
+    "slug": "relio",
+    "scheme": "relio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#F6F6F8" },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.relio.app",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Relio utilise l'appareil photo pour joindre des photos aux messages et aux fiches.",
+        "NSPhotoLibraryUsageDescription": "Relio accède à vos photos pour les partager avec votre équipe.",
+        "NSMicrophoneUsageDescription": "Relio utilise le micro pour enregistrer des messages vocaux."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      ["expo-audio", { "microphonePermission": "Relio utilise le micro pour enregistrer des messages vocaux." }],
+      "expo-image",
+      ["expo-image-picker", { "photosPermission": "Relio accède à vos photos pour les partager avec votre équipe.", "cameraPermission": "Relio utilise l'appareil photo pour joindre des photos." }],
+      "expo-notifications",
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": { "eas": { "projectId": "" } }
+  }
+}

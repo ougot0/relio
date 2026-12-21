@@ -1,0 +1,67 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, View } from 'react-native';
+import { useProfileForm } from '../../components/ProfileForm';
+import { Avatar, Body, Button, Label, Row, Screen } from '../../components/ui';
+import { ROLE_LABELS } from '../../lib/permissions';
+import { errorMessage, supabase } from '../../lib/supabase';
+import { useAuth } from '../../providers/AuthProvider';
+import { useCompany } from '../../providers/CompanyProvider';
+
+export default function ProfileTab() {
+  const { session, profile, refreshProfile, signOut } = useAuth();
+  const { company, companies, membership, select, refresh } = useCompany();
+  const form = useProfileForm(profile);
+  const [editing, setEditing] = useState(false);
+  const isBoss = membership?.role === 'dirigeant';
+
+  async function save() {
+    try { await form.save(session!.user.id); await refreshProfile(); await refresh(); setEditing(false); }
+    catch (e) { Alert.alert('Erreur', errorMessage(e)); }
+  }
+
+  function leave() {
+    Alert.alert('Quitter l\'entreprise ?', 'Vous perdrez l\'accès à son espace.', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Quitter', style: 'destructive', onPress: async () => {
+        const { error } = await supabase.rpc('remove_member', { p_company: company!.id, p_user: session!.user.id });
+        if (error) Alert.alert('Erreur', errorMessage(error)); else refresh();
+      } },
+    ]);
+  }
+
+  return (
+    <Screen>
+      {editing ? (
+        <>{form.fields}<Button title="Enregistrer" onPress={save} disabled={!form.valid} /><Button variant="ghost" title="Annuler" onPress={() => setEditing(false)} /></>
+      ) : (
+        <View style={{ alignItems: 'center', gap: 8, marginVertical: 12 }}>
+          <Avatar path={profile?.avatar_path} name={`${profile?.first_name} ${profile?.last_name}`} size={88} />
+          <Body style={{ fontSize: 22, fontWeight: '700' }}>{profile?.first_name} {profile?.last_name}</Body>
+          <Body muted>{membership ? ROLE_LABELS[membership.role] : ''} · {company?.name}</Body>
+          <Button variant="ghost" title="Modifier mon profil" onPress={() => setEditing(true)} />
+        </View>
+      )}
+
+      {isBoss || membership?.role === 'responsable' ? <Label>Administration</Label> : null}
+      {isBoss || membership?.role === 'responsable' ? <Row icon="people-outline" title="Membres et autorisations" onPress={() => router.push('/admin/members')} /> : null}
+      {isBoss ? (
+        <>
+          <Row icon="key-outline" title="Codes d'invitation" onPress={() => router.push('/admin/invitations')} />
+          <Row icon="business-outline" title="Entreprise et métiers" onPress={() => router.push('/admin/company')} />
+          <Row icon="card-outline" title="Abonnement" onPress={() => router.push('/admin/subscription')} />
+        </>
+      ) : null}
+
+      {companies.length > 1 ? <Label>Changer d'entreprise</Label> : null}
+      {companies.length > 1 ? companies.filter((c) => c.id !== company?.id).map((c) => (
+        <Row key={c.id} icon="swap-horizontal-outline" title={c.name} onPress={() => select(c.id)} />
+      )) : null}
+
+      <Label>Compte</Label>
+      <Row icon="mail-outline" title={session?.user.email ?? ''} />
+      {!isBoss ? <Button variant="danger" title="Quitter l'entreprise" onPress={leave} /> : null}
+      <Button variant="secondary" title="Se déconnecter" onPress={signOut} />
+    </Screen>
+  );
+}

@@ -1,0 +1,161 @@
+-- Tests : isolation entre entreprises, invitations, permissions, versions, synchronisation.
+\set QUIET on
+create function public._as(uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(uid::text, ''), false);
+  execute 'set role authenticated';
+end $$;
+create function public._fails(q text, hint text) returns void language plpgsql as $$
+begin
+  begin execute q; exception when others then return; end;
+  raise exception 'ÉCHEC attendu non survenu : %', hint;
+end $$;
+create function public._check(cond boolean, label text) returns void language plpgsql as $$
+begin if not coalesce(cond, false) then raise exception 'ÉCHEC : %', label; end if; end $$;
+grant execute on function public._as, public._fails, public._check to authenticated;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('a0000000-0000-0000-0000-000000000001','a1@a.fr','{"first_name":"Alice","last_name":"Dir"}'),
+ ('a0000000-0000-0000-0000-000000000002','a2@a.fr','{"first_name":"Arno","last_name":"Emp"}'),
+ ('a0000000-0000-0000-0000-000000000003','a3@a.fr','{"first_name":"Anna","last_name":"Resp"}'),
+ ('b0000000-0000-0000-0000-000000000001','b1@b.fr','{"first_name":"Bob","last_name":"Dir"}'),
+ ('c0000000-0000-0000-0000-000000000001','c1@c.fr','{}');
+select _check((select count(*) = 5 from profiles), 'profils créés par trigger');
+
+create temp table ctx (k text primary key, v text);
+grant all on ctx to authenticated;
+
+-- ── Entreprise A (coffee shop : pâtissier + cuisinier) et B (plombier)
+select _as('a0000000-0000-0000-0000-000000000001');
+insert into ctx select 'A', create_company('Café Lumière', array['patissier','cuisinier']);
+insert into ctx select 'invA', (create_invitation((select v::uuid from ctx where k='A'))).code;
+insert into ctx select 'invAresp', (create_invitation((select v::uuid from ctx where k='A'), 'responsable')).code;
+select _check((select count(*) = 3 from channels), 'A : Général + 2 canaux métier');
+
+select _as('b0000000-0000-0000-0000-000000000001');
+insert into ctx select 'B', create_company('Plomberie Bleue', array['plombier']);
+insert into ctx select 'invB', (create_invitation((select v::uuid from ctx where k='B'))).code;
+insert into library_items (company_id, category, title, content)
+  select v::uuid, 'fiches_intervention', 'Fuite secrète B', '{"text":"confidentiel"}' from ctx where k='B';
+
+-- ── Employés rejoignent A
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check(join_company(lower((select v from ctx where k='invA'))) = (select v::uuid from ctx where k='A'), 'A2 rejoint A (code insensible à la casse)');
+select _as('a0000000-0000-0000-0000-000000000003');
+select join_company((select v from ctx where k='invAresp'));
+select _check((select role = 'responsable' from memberships where user_id = auth.uid()), 'rôle issu de l''invitation');
+
+-- ── Isolation : A ne voit rien de B
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from companies), 'A2 ne voit que son entreprise');
+select _check((select count(*) = 0 from library_items where title like '%B'), 'A2 ne voit pas les fiches de B');
+select _check((select count(*) = 0 from search_all((select v::uuid from ctx where k='B'), 'Fuite')), 'recherche globale isolée');
+select _check((select count(*) = 0 from profiles where id = 'b0000000-0000-0000-0000-000000000001'), 'profils de B invisibles');
+select _check((select count(*) = 0 from invitations), 'employé ne voit pas les invitations');
+select _fails($$insert into library_items (company_id, category, title) select v::uuid, 'x', 'intrusion' from ctx where k='B'$$, 'écriture fiche dans B');
+select _fails($$insert into messages (company_id, channel_id, body) select (select v::uuid from ctx where k='B'), (select id from channels limit 1), 'x'$$, 'message dans B');
+select _fails($$insert into messages (company_id, channel_id, body) select (select v::uuid from ctx where k='A'), (select id from channels where company_id <> (select v::uuid from ctx where k='A') limit 1), 'x'$$, 'canal d''une autre entreprise');
+select _fails($$select create_invitation((select v::uuid from ctx where k='A'))$$, 'employé crée invitation');
+update companies set name = 'Pirate', max_members = 999;
+select _check((select name = 'Café Lumière' from companies), 'employé ne renomme pas l''entreprise');
+insert into storage.objects (bucket_id, name) select 'company-files', v || '/doc.pdf' from ctx where k='A';
+select _fails($$insert into storage.objects (bucket_id, name) select 'company-files', v || '/x.pdf' from ctx where k='B'$$, 'stockage chez B');
+
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from storage.objects), 'B ne voit pas les fichiers de A');
+select _check((select count(*) = 0 from messages m join channels c on c.id = m.channel_id where c.company_id <> (select v::uuid from ctx where k='B')), 'B isolé des messages de A');
+update companies set name = 'Plomberie Bleue SAS';
+select _check((select name = 'Plomberie Bleue SAS' from companies), 'dirigeant renomme son entreprise');
+select _fails($$update companies set max_members = 999$$, 'dirigeant ne modifie pas l''abonnement');
+select _fails($$update companies set subscription_status = 'active'$$, 'pas d''activation simulée');
+update companies set trades = array['plombier','cuisinier'];
+select _check((select count(*) = 3 from channels), 'ajout de métier : canal créé sans doublon');
+
+-- ── Invitations : révocation, expiration, limite
+select _as('c0000000-0000-0000-0000-000000000001');
+select _check(join_company('ZZZZZ-ZZZZZ') is null, 'code inconnu refusé');
+select _as('b0000000-0000-0000-0000-000000000001');
+select revoke_invitation((select id from invitations where code = (select v from ctx where k='invB')));
+select _as('c0000000-0000-0000-0000-000000000001');
+select _check(join_company((select v from ctx where k='invB')) is null, 'code révoqué refusé');
+reset role;
+update companies set max_members = 3 where id = (select v::uuid from ctx where k='A');
+select _as('c0000000-0000-0000-0000-000000000001');
+select _fails($$select join_company((select v from ctx where k='invA'))$$, 'limite d''employés');
+reset role;
+update companies set max_members = 10, trial_ends_at = now() - interval '1 day' where id = (select v::uuid from ctx where k='A');
+select _as('c0000000-0000-0000-0000-000000000001');
+select _fails($$select join_company((select v from ctx where k='invA'))$$, 'essai expiré');
+reset role;
+update companies set trial_ends_at = now() + interval '14 days' where id = (select v::uuid from ctx where k='A');
+-- Anti force brute
+select _as('c0000000-0000-0000-0000-000000000001');
+do $$ begin for i in 1..12 loop begin perform join_company('AAAAA-AAAA' || i); exception when others then null; end; end loop; end $$;
+select _fails($$select join_company((select v from ctx where k='invA'))$$, 'limitation des tentatives');
+
+-- ── Bibliothèque : synchronisation, versions, restauration, permissions
+select _as('a0000000-0000-0000-0000-000000000001');
+with x as (insert into library_items (company_id, category, title, content)
+  select v::uuid, 'recettes_patisserie', 'Tarte au citron', '{"text":"v1","ingredients":[{"name":"Citron","qty":"4","unit":"pc"}]}' from ctx where k='A' returning id) insert into ctx select 'item', id from x;
+select _as('a0000000-0000-0000-0000-000000000002');
+-- Mise à jour optimiste (version attendue = 1) par l'employé A2
+update library_items set content = '{"text":"v2","_important":true,"_note":"Moins de sucre"}' where id = (select v::uuid from ctx where k='item') and version = 1;
+select _as('a0000000-0000-0000-0000-000000000003');
+-- A3 éditait la version 1 en parallèle : sa mise à jour ne s'applique pas (conflit détecté)
+with u as (update library_items set content = '{"text":"conflit"}' where id = (select v::uuid from ctx where k='item') and version = 1 returning 1)
+select _check((select count(*) = 0 from u), 'conflit de version détecté');
+select _check((select content->>'text' = 'v2' and version = 2 and not content ? '_note' from library_items where id = (select v::uuid from ctx where k='item')), 'A3 voit immédiatement la v2 de A2');
+select _check((select count(*) = 2 from library_versions where item_id = (select v::uuid from ctx where k='item')), '2 versions conservées');
+select _check((select edited_by = 'a0000000-0000-0000-0000-000000000002' and important and note = 'Moins de sucre' from library_versions where version = 2), 'auteur et note de version');
+select _check((select count(*) = 1 from notifications where kind = 'library'), 'A3 notifié (modif importante)');
+select restore_library_version((select id from library_versions where item_id = (select v::uuid from ctx where k='item') and version = 1));
+select _check((select content->>'text' = 'v1' and version = 3 from library_items where id = (select v::uuid from ctx where k='item')), 'restauration = nouvelle version');
+select _as('a0000000-0000-0000-0000-000000000002');
+select _fails($$select restore_library_version((select id from library_versions where version = 1 limit 1))$$, 'employé ne restaure pas');
+select _check((select count(*) = 0 from notifications where kind = 'library'), 'A2 (auteur) non notifié de sa propre modif');
+
+-- Dirigeant retire le droit d'édition à A2
+select _as('a0000000-0000-0000-0000-000000000001');
+select update_member((select v::uuid from ctx where k='A'), 'a0000000-0000-0000-0000-000000000002', 'employe', '{"library_edit":false}');
+select _fails($$select update_member((select v::uuid from ctx where k='A'), 'a0000000-0000-0000-0000-000000000001', 'employe', '{}')$$, 'propriétaire protégé');
+select _as('a0000000-0000-0000-0000-000000000002');
+update library_items set title = 'Hack' where id = (select v::uuid from ctx where k='item');
+select _check((select title = 'Tarte au citron' from library_items where id = (select v::uuid from ctx where k='item')), 'édition retirée respectée');
+select _fails($$insert into memberships (company_id, user_id, role) select v::uuid, auth.uid(), 'dirigeant' from ctx where k='B'$$, 'auto-ajout membre');
+select _fails($$update memberships set role = 'dirigeant' where user_id = auth.uid()$$, 'auto-promotion');
+
+-- ── Messagerie
+insert into messages (company_id, channel_id, body)
+  select c.company_id, c.id, 'Bonjour équipe' from channels c where c.is_general;
+update messages set pinned = true;
+select _check((select not pinned from messages limit 1), 'message non épinglé par employé');
+select _fails($$insert into channels (company_id, name, created_by) select v::uuid, 'Pirates', auth.uid() from ctx where k='A'$$, 'employé ne crée pas de canal');
+select _as('a0000000-0000-0000-0000-000000000003');
+update messages set pinned = true;
+select _check((select pinned from messages limit 1), 'responsable épingle');
+select _fails($$update messages set body = 'modifié'$$, 'contenu immuable');
+insert into channels (company_id, name, created_by) select v::uuid, 'Salle', auth.uid() from ctx where k='A';
+
+-- ── Tâches et transmissions
+with x as (insert into tasks (company_id, title, priority, assignee_id)
+  select v::uuid, 'Inventaire chambre froide', 'haute', 'a0000000-0000-0000-0000-000000000002' from ctx where k='A' returning id) insert into ctx select 'task', id from x;
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'task'), 'assigné notifié');
+update tasks set status = 'en_cours' where id = (select v::uuid from ctx where k='task');
+select _fails($$update tasks set assignee_id = 'a0000000-0000-0000-0000-000000000001' where id = (select v::uuid from ctx where k='task')$$, 'employé ne réattribue pas');
+select _fails($$insert into tasks (company_id, title, assignee_id) select v::uuid, 't', 'b0000000-0000-0000-0000-000000000001' from ctx where k='A'$$, 'attribution hors entreprise');
+update tasks set status = 'terminee' where id = (select v::uuid from ctx where k='task');
+select _check((select count(*) = 3 from task_events where task_id = (select v::uuid from ctx where k='task')), 'historique des actions');
+with x as (insert into handovers (company_id, shift, body)
+  select v::uuid, 'Soir', 'Pâte sablée au frais' from ctx where k='A' returning id) insert into ctx select 'ho', id from x;
+select _as('a0000000-0000-0000-0000-000000000003');
+insert into handover_reads (handover_id, company_id) select (select v::uuid from ctx where k='ho'), v::uuid from ctx where k='A';
+select _check((select count(*) = 1 from handover_reads), 'confirmation de lecture');
+with x as (insert into tasks (company_id, title) select v::uuid, 'Sans responsable' from ctx where k='A' returning id) insert into ctx select 'free', id from x;
+select _as('a0000000-0000-0000-0000-000000000002');
+update tasks set assignee_id = auth.uid() where id = (select v::uuid from ctx where k='free');
+select _check((select assignee_id = auth.uid() from tasks where id = (select v::uuid from ctx where k='free')), 'employé prend une tâche libre');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from tasks) and (select count(*) = 0 from handovers) and (select count(*) = 0 from task_events), 'B isolé des tâches de A');
+select _fails($$insert into handover_reads (handover_id, company_id) select (select v::uuid from ctx where k='ho'), v::uuid from ctx where k='B'$$, 'lecture croisée');
+reset role;
