@@ -129,7 +129,13 @@ l'entreprise ; les employés ne paient rien.
 - Instructions données pour Windows : installer Node LTS et Git, puis dans l'Invite de commandes (cmd, pas PowerShell à cause du blocage des scripts) :
   `git clone` → `cd relio` → `git checkout claude/intelligent-keller-w6pvrf` → `npm install` → `npx eas-cli@latest login` → `npx eas-cli@latest init` → `npx eas-cli@latest build --platform ios --profile production --auto-submit`.
 - Version simplifiée donnée ensuite (l'utilisateur trouvait trop d'étapes) : installer Node, télécharger le ZIP de la branche, `cmd` dans le dossier, `npm install` puis `npx eas-cli build -p ios --profile production --auto-submit` (la connexion Expo et la création du projet sont demandées automatiquement). Pas de fichier .ipa à importer à la main : sans Mac, EAS compile et envoie à Apple.
-- **En attente** : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
+- ✅ **21/12/2026 : premier build lancé avec succès** depuis le PC de l'utilisateur (dossier ZIP + `git init` automatique, **pas** un clone Git du dépôt).
+  - Compte Expo : `yotam27`. Projet EAS ID : `48a67e0d-a5fa-41b0-b32d-4dd9d053e2a8`. ASC App ID : `6850328617`.
+  - Identifiants créés et stockés chez Expo : certificat de distribution, profil (expire le 21/12/2027), clé Push, clé API App Store Connect (`3AK5W9KAFS`).
+  - Build 1.0.0 (2) avec envoi auto sur TestFlight programmé.
+  - `app.json` (owner + projectId) et `eas.json` (submit ascAppId + appleTeamId) mis à jour dans le dépôt.
+  - Erreur rencontrée avant : « Authentication with Apple Developer Portal failed… Received undefined » (bug Expo/Apple passager), résolue en relançant.
+- Ancienne attente (résolue) : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.

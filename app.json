@@ -7,11 +7,17 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#F6F6F8" },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F6F8"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "fr.relioapp.ios",
-      "config": { "usesNonExemptEncryption": false },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "NSCameraUsageDescription": "Relio utilise l'appareil photo pour joindre des photos aux messages et aux fiches.",
         "NSPhotoLibraryUsageDescription": "Relio accède à vos photos pour les partager avec votre équipe.",
@@ -21,12 +27,28 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      ["expo-audio", { "microphonePermission": "Relio utilise le micro pour enregistrer des messages vocaux." }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Relio utilise le micro pour enregistrer des messages vocaux."
+        }
+      ],
       "expo-image",
-      ["expo-image-picker", { "photosPermission": "Relio accède à vos photos pour les partager avec votre équipe.", "cameraPermission": "Relio utilise l'appareil photo pour joindre des photos." }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Relio accède à vos photos pour les partager avec votre équipe.",
+          "cameraPermission": "Relio utilise l'appareil photo pour joindre des photos."
+        }
+      ],
       "expo-notifications",
       "@react-native-community/datetimepicker"
     ],
-    "extra": { "eas": { "projectId": "" } }
+    "extra": {
+      "eas": {
+        "projectId": "48a67e0d-a5fa-41b0-b32d-4dd9d053e2a8"
+      }
+    },
+    "owner": "yotam27"
   }
 }
