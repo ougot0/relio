@@ -5,5 +5,5 @@
 - Sécurité = RLS dans `supabase/migrations/`. Toute nouvelle table : `company_id` + RLS via `is_member()` / `has_perm()`.
 - Permissions : `src/lib/permissions.ts` doit rester le miroir de `default_perm()` SQL.
 - Nouveau métier : `src/trades/index.ts` (+ catégories dans `categories.ts`, libellé canal dans `sync_trade_channels()`).
-- Avant de terminer : `npm run typecheck && npm test && npm run test:db`.
+- Fin de chaque tâche : mettre à jour HANDOFF.md (passation complète). Avant de terminer : `npm run typecheck && npm test && npm run test:db`.
 - Ne jamais simuler de paiement : colonnes d'abonnement modifiables uniquement par `service_role`.
