@@ -182,6 +182,12 @@ Vérifications v2 : typecheck OK, 6 tests unitaires OK, tests base de données O
 
 Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le PDF (modules natifs) et les pages web nécessitent le build suivant.
 
+
+### Build 1.0.0 (3) sans le design (21/12/2026)
+- Cause probable : compilé depuis un ancien ZIP ou un ancien dossier. Sur GitHub, la branche contient bien design + logo (`assets/logo-mark.png`, `src/theme.ts` ivoire).
+- Environnement cloud « relio » créé (hôtes api.expo.dev, expo.dev, exp.host). Mais aucun jeton Expo ne peut être enregistré depuis la session : c'est l'utilisateur qui lance le build depuis un ZIP neuf (supprimer l'ancien dossier, vérifier `assets/logo-mark.png`).
+- Réglage Supabase OAuth Server expliqué (Enable, Authorization Path `/oauth/consent`, Dynamic Client Registration) ; l'utilisateur le fait lui-même.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
