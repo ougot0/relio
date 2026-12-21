@@ -17,6 +17,25 @@ export default function ProfileTab() {
   useEffect(() => { if (edit) setEditing(true); }, [edit]);
   const isBoss = membership?.role === 'dirigeant';
 
+  function deleteAccount() {
+    const owned = companies.filter((c) => c.owner_id === session?.user.id).map((c) => c.name);
+    Alert.alert(
+      'Supprimer mon compte ?',
+      (owned.length ? `Les entreprises dont vous êtes propriétaire (${owned.join(', ')}) seront supprimées avec toutes leurs données. ` : '') +
+        'Cette action est définitive.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer', style: 'destructive', onPress: async () => {
+            const { error } = await supabase.rpc('delete_my_account');
+            if (error) return Alert.alert('Erreur', errorMessage(error));
+            await signOut();
+          },
+        },
+      ],
+    );
+  }
+
   async function save() {
     try { await form.save(session!.user.id); await refreshProfile(); await refresh(); setEditing(false); }
     catch (e) { Alert.alert('Erreur', errorMessage(e)); }
@@ -51,7 +70,6 @@ export default function ProfileTab() {
         <>
           <Row icon="key-outline" title="Codes d'invitation" onPress={() => router.push('/admin/invitations')} />
           <Row icon="business-outline" title="Entreprise et métiers" onPress={() => router.push('/admin/company')} />
-          <Row icon="card-outline" title="Abonnement" onPress={() => router.push('/admin/subscription')} />
         </>
       ) : null}
 
@@ -64,6 +82,9 @@ export default function ProfileTab() {
       <Row icon="mail-outline" title={session?.user.email ?? ''} />
       {!isBoss ? <Button variant="danger" title="Quitter l'entreprise" onPress={leave} /> : null}
       <Button variant="secondary" title="Se déconnecter" onPress={signOut} />
+      <Row icon="shield-checkmark-outline" title="Confidentialité" onPress={() => router.push('/privacy')} />
+      <Row icon="help-circle-outline" title="Assistance" onPress={() => router.push('/support')} />
+      <Button variant="ghost" title="Supprimer mon compte" onPress={deleteAccount} />
     </Screen>
   );
 }

@@ -165,4 +165,14 @@ select _check((select count(*) = 1 from library_categories), 'dirigeant crée un
 select _as('b0000000-0000-0000-0000-000000000001');
 select _check((select count(*) = 0 from library_categories), 'B isolé des catégories de A');
 select _fails($$insert into library_categories (company_id, label) select v::uuid, 'Intrus' from ctx where k='A'$$, 'catégorie chez une autre entreprise');
+-- Suppression de compte
+select _as('a0000000-0000-0000-0000-000000000002');
+select delete_my_account();
+reset role;
+select _check((select count(*) = 0 from auth.users where id = 'a0000000-0000-0000-0000-000000000002'), 'employé supprime son compte');
+select _check((select count(*) = 1 from companies where id = (select v::uuid from ctx where k='A')), 'entreprise A conservée');
+select _as('b0000000-0000-0000-0000-000000000001');
+select delete_my_account();
+reset role;
+select _check((select count(*) = 0 from companies where id = (select v::uuid from ctx where k='B')), 'dirigeant supprime compte + entreprise');
 reset role;

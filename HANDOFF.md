@@ -192,6 +192,11 @@ Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le 
 - ✅ Pages web en ligne : **https://relio.expo.app** (consentement Claude `/oauth/consent`, `/confirmed`). `EXPO_PUBLIC_WEB_URL` ajouté dans eas.json (pris en compte au prochain build). Reste : Site URL Supabase = https://relio.expo.app + Redirect URLs `https://relio.expo.app/**` et `relio://**`.
 - Le site web exporté en local n'avait pas les variables Supabase (« Configuration manquante ») : `src/lib/supabase.ts` a maintenant l'URL et la clé publique en valeur par défaut. Site URL + Redirect URL `https://relio.expo.app/**` réglés par l'utilisateur ; OAuth Server confirmé actif (redirection vers /oauth/consent observée).
 
+### Préparation App Store (21/12/2026)
+- Connecteur Claude ✅ fonctionne (l'utilisateur s'est connecté ; les outils Relio sont visibles côté Claude).
+- Ajouts pour la validation Apple : **Supprimer mon compte** (Profil ; RPC `delete_my_account`, migration `20261221000400_delete_account.sql`, appliquée en prod ; les auteurs passent à NULL, les entreprises possédées sont supprimées), pages publiques **/privacy** et **/support** (e-mail de contact studioyotam@gmail.com, dans `src/lib/legal.ts`), ligne « Abonnement » masquée du Profil (abonnements non actifs, éviter un refus 3.1.1).
+- À faire par l'utilisateur : redéployer le site (`npx expo export --platform web --clear` puis `npx eas-cli deploy --prod`), build 5, puis remplir la fiche App Store Connect (textes fournis dans la conversation) et soumettre.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
