@@ -1,15 +1,20 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { useProfileForm } from '../../components/ProfileForm';
 import { ImageField } from '../../components/ImageField';
 import { TradePicker } from '../../components/TradePicker';
-import { Button, Input, Label, Screen, Title } from '../../components/ui';
+import { Body, Button, Input, Label, Screen, Title } from '../../components/ui';
 import { uploadFile } from '../../lib/files';
 import type { Picked } from '../../lib/pickers';
 import { errorMessage, supabase } from '../../lib/supabase';
+import { useAuth } from '../../providers/AuthProvider';
 import { useCompany } from '../../providers/CompanyProvider';
+import { TRIAL_DAYS } from '../../lib/plans';
 
 export default function CreateCompany() {
   const { refresh } = useCompany();
+  const { session, profile, refreshProfile } = useAuth();
+  const form = useProfileForm(profile);
   const [name, setName] = useState('');
   const [trades, setTrades] = useState<string[]>([]);
   const [logo, setLogo] = useState<Picked | null>(null);
@@ -18,6 +23,7 @@ export default function CreateCompany() {
   async function create() {
     setBusy(true);
     try {
+      if (session) { await form.save(session.user.id); await refreshProfile(); }
       const { data: id, error } = await supabase.rpc('create_company', { p_name: name.trim(), p_trades: trades });
       if (error) throw error;
       if (logo) {
@@ -34,12 +40,16 @@ export default function CreateCompany() {
 
   return (
     <Screen>
-      <Title sub={`Essai gratuit de 14 jours, sans engagement.`}>Votre entreprise</Title>
+      <Title sub={`Essai gratuit de ${TRIAL_DAYS} jours, sans engagement.`}>Votre entreprise</Title>
+      <Label>Vous</Label>
+      {form.fields}
+      <Label>L'entreprise</Label>
       <ImageField label="Ajouter un logo" value={logo?.uri ?? null} onChange={setLogo} />
       <Input label="Nom de l'entreprise" value={name} onChangeText={setName} placeholder="Ex. Café Lumière" />
       <Label>Métiers (un ou plusieurs)</Label>
       <TradePicker value={trades} onChange={setTrades} />
-      <Button title="Créer l'espace" onPress={create} loading={busy} disabled={!name.trim() || trades.length === 0} />
+      <Body muted style={{ fontSize: 14 }}>Le nom, le logo et les métiers restent modifiables ensuite (Accueil, touchez le logo, ou Profil › Entreprise et métiers).</Body>
+      <Button title="Créer l'espace" onPress={create} loading={busy} disabled={!form.valid || !name.trim() || trades.length === 0} />
     </Screen>
   );
 }

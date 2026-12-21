@@ -139,8 +139,30 @@ l'entreprise ; les employés ne paient rien.
 - À savoir pour les premiers tests : l'inscription envoie un e-mail de confirmation Supabase. Le lien redirige vers l'URL du site par défaut (localhost) et affiche une page d'erreur, mais le compte est bien confirmé : revenir dans l'app → « J'ai déjà un compte ». À corriger plus tard (Site URL / redirect `relio://` dans Supabase Auth, ou SMTP perso : l'envoi intégré de Supabase est limité à quelques e-mails par heure).
 - Ancienne attente (résolue) : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
-## 6 quater. Retours de l'utilisateur après test (liste en cours, à implémenter ensemble)
-1. Interface trop fade et trop noire : il faut plus de couleur et de vie.
+## 6 quater. Retours de test (21/12/2026) et version 2
+
+Retours de l'utilisateur après le premier test sur iPhone, et ce qui a été fait :
+
+| # | Retour | État |
+|---|---|---|
+| 1 | Interface trop fade, trop noire, bleu fade. Veut **classique, très élégant, raffiné, pas plein de couleurs** | ✅ Nouveau thème `src/theme.ts` : noir d'encre + ivoire + touche champagne (`gold`), titres en serif (Georgia), plus de bleu. Écran de bienvenue refait avec le logo. |
+| 2 | Logo fourni (R blanc dans carré noir arrondi + « Relio ») | ✅ `assets/icon.png` (icône app), `assets/splash-icon.png` (démarrage, fond blanc), `assets/logo-mark.png` (dans l'app), `assets/logo-full.png` (original). |
+| 3 | Messages vocaux ne marchent pas | ✅ (à confirmer sur iPhone) lecture en mode silencieux + haut-parleur (`setAudioModeAsync`), fichier téléchargé avant lecture (`downloadFirst`). L'enregistrement et l'envoi fonctionnaient (fichier m4a bien en base). |
+| 4 | Notification sur le téléphone pour chaque message/photo du canal | ✅ **En ligne côté serveur, sans nouveau build** : fonction Edge `notify` déployée (verify_jwt off) + triggers `pg_net` (migration `20261221000200_push.sql`). Secret partagé généré dans la base (`private.settings`), vérifié via `notify_secret_ok()` (service_role). Testé : réponse 200. |
+| 5 | Adapter pour iPad et Mac | ✅ `supportsTablet: true`, orientation libre, contenu centré largeur max 760 (`MAX_WIDTH`). Mac : l'app iPad tourne sur les Mac Apple Silicon (à laisser activé dans App Store Connect). |
+| 6 | Abonnements : ne pas activer (app de test), essai **30 jours** | ✅ `TRIAL_DAYS = 30`, défaut SQL 30 jours, entreprise existante prolongée (migration `20261221000300_v2.sql`). |
+| 7 | Membres : le dirigeant apparaît « Sans nom », impossible de modifier | ✅ Le nom/prénom/photo du dirigeant est demandé à la création de l'entreprise ; sa propre carte dans Membres ouvre l'édition du profil. |
+| 8 | Logo/photo de l'entreprise en haut à gauche de l'Accueil | ✅ Logo + nom en haut à gauche ; un dirigeant le touche pour modifier l'entreprise. |
+| 9 | Métiers non modifiables après création | ✅ Déjà possible (Profil › Entreprise et métiers), rendu visible : accès depuis le logo de l'Accueil + indication à la création. |
+| 10 | Bibliothèque : pouvoir ajouter ses propres catégories | ✅ Table `library_categories` (RLS, temps réel) ; bouton « Nouvelle catégorie », renommer/supprimer (suppression seulement si vide). Clé des fiches : `c_<id>`. |
+| 11 | Code d'invitation « révoqué ou plus valable » alors qu'il venait d'être créé | ✅ Codes tolérants : tirets, espaces, minuscules ignorés. (Le 2e compte a finalement rejoint.) Rappel : la durée de validité ne concerne que le code, pas l'employé. |
+| 12 | Lien de confirmation d'e-mail → « site inaccessible » | ⏳ À régler dans Supabase : Authentication › URL Configuration › Site URL = `relio://` (le compte est confirmé quand même). |
+| 13 | Connecter l'app à Claude pour qu'il crée des recettes | 💡 Idée notée, pas encore faite. Deux pistes : (a) bouton « Importer avec l'IA » dans l'app (coller une recette → fiche structurée, clé API Anthropic côté serveur, coût à l'usage) ; (b) connecteur Claude (serveur MCP) pour que Claude crée les fiches depuis claude.ai. |
+| 14 | TestFlight lien public : « Ce programme bêta n'accepte plus de testeurs » | ⏳ Normal tant que le build n'est pas ajouté au groupe externe et validé par Apple (Beta App Review, demande un compte démo). |
+
+**Pour que les changements de l'app (1, 2, 3, 5, 7, 8, 9, 10) arrivent sur l'iPhone : nouveau build.** Le dossier de l'utilisateur est un ZIP (pas un clone Git) : retélécharger le ZIP de la branche, `npm install`, puis `npx eas-cli build -p ios --profile production --auto-submit` (identifiants déjà enregistrés chez Expo).
+
+Vérifications v2 : typecheck OK, 6 tests unitaires OK, tests base de données OK (nouveaux : code sans tiret/espaces, isolation des catégories), bundle iOS exporté.
 
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.

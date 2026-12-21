@@ -6,13 +6,16 @@ import {
   type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { useSignedUrl } from '../lib/files';
-import { radius, space, useColors } from '../theme';
+import { display, radius, space, useColors } from '../theme';
+
+/** Largeur de lecture maximale (iPad / Mac). */
+export const MAX_WIDTH = 760;
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
   const c = useColors();
-  const style = { padding: padded ? space.lg : 0, gap: space.md, paddingBottom: 48 };
+  const style = { padding: padded ? space.lg : 0, gap: space.md, paddingBottom: 48, width: '100%' as const, maxWidth: MAX_WIDTH, alignSelf: 'center' as const };
   return scroll ? (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={style} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
       {children}
@@ -26,15 +29,16 @@ export function Title({ children, sub }: { children: ReactNode; sub?: string }) 
   const c = useColors();
   return (
     <View style={{ gap: 4, marginBottom: space.sm }}>
-      <Text style={{ fontSize: 28, fontWeight: '700', color: c.text, letterSpacing: -0.5 }}>{children}</Text>
-      {sub ? <Text style={{ fontSize: 15, color: c.muted }}>{sub}</Text> : null}
+      <Text style={{ fontFamily: display, fontSize: 32, color: c.text, letterSpacing: -0.3 }}>{children}</Text>
+      {sub ? <Text style={{ fontSize: 15, color: c.muted, lineHeight: 21 }}>{sub}</Text> : null}
+      <View style={{ width: 28, height: 1.5, backgroundColor: c.gold, marginTop: 8 }} />
     </View>
   );
 }
 
 export function Label({ children }: { children: ReactNode }) {
   const c = useColors();
-  return <Text style={{ fontSize: 13, fontWeight: '600', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: space.sm }}>{children}</Text>;
+  return <Text style={{ fontSize: 11, fontWeight: '600', color: c.muted, textTransform: 'uppercase', letterSpacing: 1.6, marginTop: space.md }}>{children}</Text>;
 }
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: object }) {
@@ -59,7 +63,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       {loading ? <ActivityIndicator color={fg} /> : (
         <>
           {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-          <Text style={{ color: fg, fontSize: 16, fontWeight: '600' }}>{title}</Text>
+          <Text style={{ color: fg, fontSize: 16, fontWeight: '600', letterSpacing: 0.3 }}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -84,7 +88,7 @@ export function Input(props: TextInputProps & { label?: string }) {
 
 export function Card({ children, onPress, style }: { children: ReactNode; onPress?: () => void; style?: ViewStyle }) {
   const c = useColors();
-  const s = [styles.card, { backgroundColor: c.card, borderColor: c.border }, style];
+  const s = [styles.card, { backgroundColor: c.card, borderColor: c.border, shadowColor: '#000' }, style];
   return onPress ? (
     <Pressable onPress={onPress} style={({ pressed }) => [...s, { opacity: pressed ? 0.7 : 1 }]}>{children}</Pressable>
   ) : <View style={s}>{children}</View>;
@@ -112,7 +116,7 @@ export function Chip({ label, active, onPress, color }: { label: string; active?
   const c = useColors();
   return (
     <Pressable onPress={onPress} style={[styles.chip, { backgroundColor: active ? (color ?? c.accent) : c.card, borderColor: active ? (color ?? c.accent) : c.border }]}>
-      <Text style={{ color: active ? '#fff' : c.text, fontSize: 14, fontWeight: '500' }}>{label}</Text>
+      <Text style={{ color: active ? c.accentText : c.text, fontSize: 14, fontWeight: '500' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -125,7 +129,7 @@ export function Avatar({ path, name, size = 36 }: { path?: string | null; name: 
     <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />
   ) : (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: c.accent, fontWeight: '700', fontSize: size * 0.38 }}>{initials}</Text>
+      <Text style={{ color: c.text, fontFamily: display, fontSize: size * 0.4 }}>{initials}</Text>
     </View>
   );
 }
@@ -163,9 +167,9 @@ export function HeaderButton({ icon, onPress, label }: { icon: IconName; onPress
 }
 
 const styles = StyleSheet.create({
-  btn: { height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: space.lg },
+  btn: { height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: space.lg },
   input: { height: 50, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, fontSize: 16 },
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg },
+  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, shadowOpacity: 0.04, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
   iconBox: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   chip: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useProfileForm } from '../../components/ProfileForm';
 import { Avatar, Body, Button, Label, Row, Screen } from '../../components/ui';
@@ -13,6 +13,8 @@ export default function ProfileTab() {
   const { company, companies, membership, select, refresh } = useCompany();
   const form = useProfileForm(profile);
   const [editing, setEditing] = useState(false);
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  useEffect(() => { if (edit) setEditing(true); }, [edit]);
   const isBoss = membership?.role === 'dirigeant';
 
   async function save() {

@@ -4,13 +4,12 @@ import { Empty, Input, Row, Screen } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import { STATUS } from '../lib/taskMeta';
 import { useCompany } from '../providers/CompanyProvider';
-import { categoryLabel } from '../trades';
 import type { TaskStatus } from '../types';
 
 interface Hit { kind: 'library' | 'message' | 'task'; id: string; title: string; snippet: string; ref: string }
 
 export default function Search() {
-  const { company } = useCompany();
+  const { company, categoryLabel } = useCompany();
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
 

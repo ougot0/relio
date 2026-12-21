@@ -1,12 +1,13 @@
-// Envoie les notifications push Expo. Déclenchée par des Database Webhooks (INSERT)
-// sur public.notifications et public.messages. Voir README.
+// Envoie les notifications push Expo. Déclenchée par des triggers pg_net (INSERT)
+// sur public.notifications et public.messages (migration 20261221000200_push.sql).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-const SECRET = Deno.env.get('NOTIFY_WEBHOOK_SECRET');
 
 Deno.serve(async (req) => {
-  if (!SECRET || req.headers.get('x-webhook-secret') !== SECRET) return new Response('forbidden', { status: 403 });
+  const secret = req.headers.get('x-webhook-secret') ?? '';
+  const { data: ok } = await admin.rpc('notify_secret_ok', { p: secret });
+  if (!secret || ok !== true) return new Response('forbidden', { status: 403 });
   const { table, record } = await req.json();
   let userIds: string[] = [];
   let title = '';

@@ -17,6 +17,9 @@ interface CompanyCtx {
   memberName: (id: string | null | undefined) => string;
   member: (id: string | null | undefined) => Member | undefined;
   categories: Category[];
+  /** Catégories créées par l'entreprise (id base de données) */
+  customCategories: { id: string; key: string; label: string }[];
+  categoryLabel: (key: string) => string;
   can: (p: Permission) => boolean;
   select: (id: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -31,6 +34,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
+  const [custom, setCustom] = useState<{ id: string; label: string; icon: string }[]>([]);
 
   const refresh = useCallback(async () => {
     if (!uid) { setCompanies([]); setMembers([]); setLoading(false); return; }
@@ -45,7 +49,9 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
         .select('company_id, user_id, role, permissions, profile:profiles(id, first_name, last_name, avatar_path)')
         .eq('company_id', id);
       setMembers((ms ?? []) as unknown as Member[]);
-    } else setMembers([]);
+      const { data: cats } = await supabase.from('library_categories').select('id, label, icon').eq('company_id', id).order('created_at');
+      setCustom(cats ?? []);
+    } else { setMembers([]); setCustom([]); }
     setLoading(false);
   }, [uid]);
 
@@ -56,6 +62,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     if (!currentId) return;
     const ch = supabase.channel(`company-${currentId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'companies', filter: `id=eq.${currentId}` }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'library_categories', filter: `company_id=eq.${currentId}` }, refresh)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [currentId, refresh]);
@@ -64,18 +71,24 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     const company = companies.find((c) => c.id === currentId) ?? null;
     const membership = members.find((m) => m.user_id === uid) ?? null;
     const member = (id: string | null | undefined) => members.find((m) => m.user_id === id);
+    const categories: Category[] = [
+      ...categoriesFor(company?.trades ?? []),
+      ...custom.map((x) => ({ key: `c_${x.id}`, label: x.label, icon: x.icon, sections: ['text', 'fields', 'ingredients', 'steps', 'checklist', 'photos', 'attachments'] as Category['sections'] })),
+    ];
     return {
       loading, companies, company, membership, members, member,
       memberName: (id) => {
         const p = member(id)?.profile;
         return p ? `${p.first_name} ${p.last_name}`.trim() || 'Sans nom' : 'Ancien membre';
       },
-      categories: categoriesFor(company?.trades ?? []),
+      categories,
+      customCategories: custom.map((x) => ({ id: x.id, key: `c_${x.id}`, label: x.label })),
+      categoryLabel: (key) => categories.find((x) => x.key === key)?.label ?? key,
       can: (p) => can(membership, p),
       select: async (id) => { await AsyncStorage.setItem(KEY, id); setCurrentId(id); await refresh(); },
       refresh,
     };
-  }, [companies, currentId, members, uid, loading, refresh]);
+  }, [companies, currentId, members, custom, uid, loading, refresh]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

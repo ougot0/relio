@@ -1,17 +1,21 @@
 import { router, Stack } from 'expo-router';
-import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, Text, View } from 'react-native';
+import { useSignedUrl } from '../../lib/files';
 import { Badge, Body, Card, Empty, HeaderButton, Label, Row, Screen, Title } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useAuth } from '../../providers/AuthProvider';
 import { useCompany } from '../../providers/CompanyProvider';
 import { tradeLabel } from '../../trades';
-import { useColors } from '../../theme';
+import { display, useColors } from '../../theme';
 import type { Handover, Task } from '../../types';
 import { PRIORITY } from '../../lib/taskMeta';
 
 export default function Home() {
-  const { company, memberName } = useCompany();
+  const { company, memberName, membership } = useCompany();
+  const logo = useSignedUrl('company-files', company?.logo_path);
+  const isBoss = membership?.role === 'dirigeant';
   const { profile, session } = useAuth();
   const c = useColors();
   const uid = session?.user.id;
@@ -29,20 +33,27 @@ export default function Home() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 48 }}>
-        <View style={{ flex: 1 }}>
-          <Title sub={`${company?.name ?? ''} · ${company?.trades.map(tradeLabel).join(', ') ?? ''}`}>
-            Bonjour {profile?.first_name || ''}
-          </Title>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 14, paddingTop: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 48, marginBottom: 8 }}>
+        <Pressable disabled={!isBoss} onPress={() => router.push('/admin/company')} accessibilityLabel="Entreprise"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+          {logo ? (
+            <Image source={{ uri: logo }} style={{ width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: c.border }} contentFit="cover" />
+          ) : (
+            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: c.accentText, fontFamily: display, fontSize: 20 }}>{(company?.name ?? '?').slice(0, 1).toUpperCase()}</Text>
+            </View>
+          )}
+          <Text style={{ fontSize: 15, fontWeight: '600', color: c.text, flexShrink: 1 }} numberOfLines={1}>{company?.name}</Text>
+        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 14 }}>
           <HeaderButton icon="search-outline" label="Rechercher" onPress={() => router.push('/search')} />
           <View>
             <HeaderButton icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />
-            {data?.unread ? <View style={{ position: 'absolute', right: 0, top: 0, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger }} /> : null}
+            {data?.unread ? <View style={{ position: 'absolute', right: 0, top: 0, width: 9, height: 9, borderRadius: 5, backgroundColor: c.gold }} /> : null}
           </View>
         </View>
       </View>
+      <Title sub={company?.trades.map(tradeLabel).join(' · ') ?? ''}>Bonjour {profile?.first_name || ''}</Title>
 
       <Label>Consignes récentes</Label>
       {data?.handovers.length ? data.handovers.map((h) => (

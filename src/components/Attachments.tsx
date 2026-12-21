@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { signedUrl, useSignedUrl } from '../lib/files';
 import { useColors } from '../theme';
 
@@ -29,20 +29,24 @@ export function FileLink({ path, name }: { path: string; name: string }) {
 
 export function VoicePlayer({ path }: { path: string }) {
   const url = useSignedUrl('company-files', path);
-  const player = useAudioPlayer(url ? { uri: url } : null);
+  // downloadFirst : lecture fiable du fichier m4a (pas de streaming partiel)
+  const player = useAudioPlayer(url ? { uri: url } : null, { downloadFirst: true });
   const status = useAudioPlayerStatus(player);
   const c = useColors();
   const pct = status.duration ? status.currentTime / status.duration : 0;
   return (
     <Pressable
       accessibilityLabel={status.playing ? 'Pause' : 'Écouter le message vocal'}
-      onPress={() => {
+      disabled={!status.isLoaded}
+      onPress={async () => {
         if (status.playing) return player.pause();
+        // Haut-parleur + lecture même en mode silencieux
+        await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
         if (status.didJustFinish || pct >= 0.99) player.seekTo(0);
         player.play();
       }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 180 }}>
-      <Ionicons name={status.playing ? 'pause-circle' : 'play-circle'} size={34} color={c.accent} />
+      {status.isLoaded ? <Ionicons name={status.playing ? 'pause-circle' : 'play-circle'} size={34} color={c.accent} /> : <ActivityIndicator style={{ width: 34 }} color={c.muted} />}
       <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: c.border }}>
         <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: c.accent }} />
       </View>

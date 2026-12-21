@@ -5,12 +5,11 @@ import { Body, Empty, HeaderButton, Loading, Screen, Title } from '../../compone
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
-import { categoryLabel } from '../../trades';
 import type { LibraryItem } from '../../types';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { company, can, memberName } = useCompany();
+  const { company, can, memberName, categoryLabel } = useCompany();
   const { data: item, loading } = useLive(async () => {
     const { data } = await supabase.from('library_items').select('*').eq('id', id).maybeSingle();
     return data as LibraryItem | null;

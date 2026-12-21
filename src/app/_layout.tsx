@@ -1,3 +1,4 @@
+import { setAudioModeAsync } from 'expo-audio';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,7 +8,7 @@ import { registerPush } from '../lib/push';
 import { isConfigured } from '../lib/supabase';
 import { AuthProvider, useAuth } from '../providers/AuthProvider';
 import { CompanyProvider, useCompany } from '../providers/CompanyProvider';
-import { useColors } from '../theme';
+import { display, useColors } from '../theme';
 
 function Gate() {
   const { session, loading } = useAuth();
@@ -28,11 +29,12 @@ function Gate() {
   }, [session, loading, cLoading, companies.length, segments]);
 
   useEffect(() => { if (session) registerPush(session.user.id); }, [session]);
+  useEffect(() => { setAudioModeAsync({ playsInSilentMode: true }).catch(() => {}); }, []);
 
   if (loading) return <Loading />;
   return (
     <Stack screenOptions={{
-      headerTintColor: c.accent, headerStyle: { backgroundColor: c.bg }, headerTitleStyle: { color: c.text },
+      headerTintColor: c.accent, headerStyle: { backgroundColor: c.bg }, headerTitleStyle: { color: c.text, fontFamily: display },
       headerShadowVisible: false, contentStyle: { backgroundColor: c.bg }, headerBackButtonDisplayMode: 'minimal',
     }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

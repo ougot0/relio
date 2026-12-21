@@ -5,7 +5,7 @@
  */
 export interface Plan { id: string; name: string; maxMembers: number; monthly: number; yearly: number; iosProductId: string }
 
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 30;
 export const PLANS: Plan[] = [
   { id: 'starter', name: 'Starter', maxMembers: 10, monthly: 29, yearly: 290, iosProductId: 'relio.starter' },
   { id: 'pro', name: 'Pro', maxMembers: 30, monthly: 69, yearly: 690, iosProductId: 'relio.pro' },

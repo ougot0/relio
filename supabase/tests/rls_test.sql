@@ -40,7 +40,7 @@ insert into library_items (company_id, category, title, content)
 
 -- ── Employés rejoignent A
 select _as('a0000000-0000-0000-0000-000000000002');
-select _check(join_company(lower((select v from ctx where k='invA'))) = (select v::uuid from ctx where k='A'), 'A2 rejoint A (code insensible à la casse)');
+select _check(join_company(' ' || replace(lower((select v from ctx where k='invA')), '-', ' ')) = (select v::uuid from ctx where k='A'), 'A2 rejoint A (casse, tirets et espaces ignorés)');
 select _as('a0000000-0000-0000-0000-000000000003');
 select join_company((select v from ctx where k='invAresp'));
 select _check((select role = 'responsable' from memberships where user_id = auth.uid()), 'rôle issu de l''invitation');
@@ -158,4 +158,11 @@ select _check((select assignee_id = auth.uid() from tasks where id = (select v::
 select _as('b0000000-0000-0000-0000-000000000001');
 select _check((select count(*) = 0 from tasks) and (select count(*) = 0 from handovers) and (select count(*) = 0 from task_events), 'B isolé des tâches de A');
 select _fails($$insert into handover_reads (handover_id, company_id) select (select v::uuid from ctx where k='ho'), v::uuid from ctx where k='B'$$, 'lecture croisée');
+-- Catégories personnalisées
+select _as('a0000000-0000-0000-0000-000000000001');
+insert into library_categories (company_id, label) select v::uuid, 'Viennoiseries' from ctx where k='A';
+select _check((select count(*) = 1 from library_categories), 'dirigeant crée une catégorie');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from library_categories), 'B isolé des catégories de A');
+select _fails($$insert into library_categories (company_id, label) select v::uuid, 'Intrus' from ctx where k='A'$$, 'catégorie chez une autre entreprise');
 reset role;

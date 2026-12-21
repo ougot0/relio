@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { Avatar, Body, Button, Card, Chip, Label, Screen } from '../../components/ui';
@@ -8,7 +8,7 @@ import { useCompany, type Member } from '../../providers/CompanyProvider';
 import { useColors } from '../../theme';
 import type { Role } from '../../types';
 
-function MemberCard({ m, editable, onSaved }: { m: Member; editable: boolean; onSaved: () => void }) {
+function MemberCard({ m, editable, isMe, onSaved }: { m: Member; editable: boolean; isMe: boolean; onSaved: () => void }) {
   const { company } = useCompany();
   const c = useColors();
   const [open, setOpen] = useState(false);
@@ -31,12 +31,12 @@ function MemberCard({ m, editable, onSaved }: { m: Member; editable: boolean; on
   }
 
   return (
-    <Card onPress={editable ? () => setOpen(!open) : undefined} style={{ gap: 10 }}>
+    <Card onPress={editable ? () => setOpen(!open) : isMe ? () => router.push({ pathname: '/profile', params: { edit: String(Date.now()) } }) : undefined} style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar path={m.profile.avatar_path} name={name} />
         <View style={{ flex: 1 }}>
           <Body style={{ fontWeight: '600' }}>{name}</Body>
-          <Body muted style={{ fontSize: 14 }}>{ROLE_LABELS[m.role]}{m.user_id === company?.owner_id ? ' · Propriétaire' : ''}</Body>
+          <Body muted style={{ fontSize: 14 }}>{ROLE_LABELS[m.role]}{m.user_id === company?.owner_id ? ' · Propriétaire' : ''}{isMe ? ' · Vous (modifier mon profil)' : ''}</Body>
         </View>
       </View>
       {open ? (
@@ -74,7 +74,7 @@ export default function Members() {
       <Stack.Screen options={{ title: 'Membres' }} />
       <Body muted>{members.length} / {company?.max_members} membres{isBoss ? ' · Touchez un membre pour gérer son rôle et ses autorisations.' : ''}</Body>
       {members.map((m) => (
-        <MemberCard key={m.user_id} m={m} onSaved={refresh}
+        <MemberCard key={m.user_id} m={m} onSaved={refresh} isMe={m.user_id === membership?.user_id}
           editable={isBoss && m.user_id !== company?.owner_id && m.user_id !== membership?.user_id} />
       ))}
     </Screen>

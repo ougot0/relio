@@ -4,12 +4,11 @@ import { Empty, HeaderButton, Input, Row, Screen } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
-import { categoryLabel } from '../../trades';
 import type { LibraryItem } from '../../types';
 
 export default function CategoryScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
-  const { company, can, memberName } = useCompany();
+  const { company, can, memberName, categoryLabel } = useCompany();
   const [q, setQ] = useState('');
   const { data } = useLive(async () => {
     const { data } = await supabase.from('library_items').select('id, title, updated_at, updated_by, version')
