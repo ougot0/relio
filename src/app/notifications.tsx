@@ -26,6 +26,8 @@ export default function Notifications() {
     if (n.kind === 'library') router.push(`/item/${n.ref_id}`);
     if (n.kind === 'task') router.push(`/task/${n.ref_id}`);
     if (n.kind === 'handover') router.push('/handovers');
+    if (n.kind === 'temperature') router.push('/ops/temperatures');
+    if (n.kind === 'shift') router.push('/ops/planning');
   }
 
   return (
@@ -33,7 +35,7 @@ export default function Notifications() {
       <Stack.Screen options={{ title: 'Notifications' }} />
       {!data?.length ? <Empty icon="notifications-off-outline" text="Aucune notification." /> : data.map((n) => (
         <Row key={n.id} onPress={() => open(n)} title={n.title}
-          icon={n.kind === 'library' ? 'document-text-outline' : n.kind === 'task' ? 'checkmark-done-outline' : 'swap-horizontal-outline'}
+          icon={n.kind === 'library' ? 'document-text-outline' : n.kind === 'task' ? 'checkmark-done-outline' : n.kind === 'temperature' ? 'thermometer-outline' : n.kind === 'shift' ? 'calendar-outline' : 'swap-horizontal-outline'}
           subtitle={`${new Date(n.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}${n.body ? ` · ${n.body}` : ''}`}
           right={!n.read_at ? undefined : null} />
       ))}

@@ -8,12 +8,13 @@ export const PERMISSIONS = {
   channels_manage: 'Créer des canaux',
   messages_pin: 'Épingler des messages',
   handovers_write: 'Transmettre des consignes',
+  ops_manage: 'Configurer contrôles, check-lists et planning',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 
 const DEFAULTS: Record<Role, Permission[]> = {
   dirigeant: Object.keys(PERMISSIONS) as Permission[],
-  responsable: ['library_edit', 'library_restore', 'tasks_manage', 'channels_manage', 'messages_pin', 'handovers_write'],
+  responsable: ['library_edit', 'library_restore', 'tasks_manage', 'channels_manage', 'messages_pin', 'handovers_write', 'ops_manage'],
   employe: ['library_edit', 'handovers_write'],
 };
 

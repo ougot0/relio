@@ -55,6 +55,7 @@ export default function Home() {
       </View>
       <Title sub={company?.trades.map(tradeLabel).join(' · ') ?? ''}>Bonjour {profile?.first_name || ''}</Title>
 
+      <Row icon="grid-outline" title="Opérations" subtitle="Températures, check-lists, DLC, planning" onPress={() => router.push('/ops')} />
       <Label>Consignes récentes</Label>
       {data?.handovers.length ? data.handovers.map((h) => (
         <Card key={h.id} onPress={() => router.push('/handovers')}>

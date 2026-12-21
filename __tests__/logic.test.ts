@@ -43,3 +43,29 @@ it("jours d'essai restants", () => {
   expect(trialDaysLeft('2026-01-15T00:00:00Z', new Date('2026-01-01T00:00:00Z'))).toBe(14);
   expect(trialDaysLeft('2025-01-01T00:00:00Z')).toBe(0);
 });
+
+import { dlcState, periodStart, scaleQuantity, toCsv } from '../src/lib/ops';
+
+describe('opérations', () => {
+  const mer = new Date(2026, 11, 23, 15); // mercredi 23/12/2026
+  it('calcule la période des check-lists', () => {
+    expect(periodStart('quotidienne', mer)).toBe('2026-12-23');
+    expect(periodStart('hebdomadaire', mer)).toBe('2026-12-21');
+    expect(periodStart('mensuelle', mer)).toBe('2026-12-01');
+    expect(periodStart('hebdomadaire', new Date(2026, 11, 27))).toBe('2026-12-21'); // dimanche
+  });
+  it('signale les DLC', () => {
+    expect(dlcState('2026-12-22', mer)).toBe('depassee');
+    expect(dlcState('2026-12-24', mer)).toBe('bientot');
+    expect(dlcState('2026-12-30', mer)).toBe('ok');
+  });
+  it('multiplie les quantités', () => {
+    expect(scaleQuantity('250 g', 2)).toBe('500 g');
+    expect(scaleQuantity('1,5 L', 2)).toBe('3 L');
+    expect(scaleQuantity('3 œufs', 0.5)).toBe('1,5 œufs');
+    expect(scaleQuantity('une pincée', 3)).toBe('une pincée');
+  });
+  it('exporte en CSV', () => {
+    expect(toCsv([['a', 'b;c'], [1, 'x"y']])).toBe('\ufeffa;"b;c"\n1;"x""y"');
+  });
+});

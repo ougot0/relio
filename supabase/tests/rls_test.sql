@@ -165,6 +165,33 @@ select _check((select count(*) = 1 from library_categories), 'dirigeant crée un
 select _as('b0000000-0000-0000-0000-000000000001');
 select _check((select count(*) = 0 from library_categories), 'B isolé des catégories de A');
 select _fails($$insert into library_categories (company_id, label) select v::uuid, 'Intrus' from ctx where k='A'$$, 'catégorie chez une autre entreprise');
+-- Opérations : températures, check-lists, DLC, planning
+select _as('a0000000-0000-0000-0000-000000000001');
+with x as (insert into equipments (company_id, name, kind, min_temp, max_temp) select v::uuid, 'Frigo pâtisserie', 'froid', 0, 4 from ctx where k='A' returning id) insert into ctx select 'eq', id from x;
+with x as (insert into checklists (company_id, title, items) select v::uuid, 'Fermeture', array['Sols','Plans de travail'] from ctx where k='A' returning id) insert into ctx select 'cl', id from x;
+select _as('a0000000-0000-0000-0000-000000000002');
+select _fails($$insert into equipments (company_id, name) select v::uuid, 'x' from ctx where k='A'$$, 'employé ne crée pas d''équipement');
+insert into temperature_logs (company_id, equipment_id, value) select (select v::uuid from ctx where k='A'), (select v::uuid from ctx where k='eq'), 3;
+insert into temperature_logs (company_id, equipment_id, value, note) select (select v::uuid from ctx where k='A'), (select v::uuid from ctx where k='eq'), 9, 'porte ouverte';
+select _check((select count(*) = 1 from temperature_logs where not ok), 'relevé hors limites détecté');
+insert into checklist_checks (company_id, checklist_id, period, item) select (select v::uuid from ctx where k='A'), (select v::uuid from ctx where k='cl'), current_date, 1;
+select _fails($$insert into checklist_checks (company_id, checklist_id, period, item) select (select v::uuid from ctx where k='A'), (select v::uuid from ctx where k='cl'), current_date, 5$$, 'élément de check-list inexistant');
+insert into products (company_id, name, lot, dlc) select v::uuid, 'Crème pâtissière', 'L12', current_date + 2 from ctx where k='A';
+select _fails($$insert into shifts (company_id, user_id, starts_at, ends_at) select v::uuid, auth.uid(), now(), now() + interval '8 hours' from ctx where k='A'$$, 'employé ne planifie pas');
+select _as('a0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 1 from notifications where kind = 'temperature'), 'dirigeant alerté (température)');
+insert into shifts (company_id, user_id, starts_at, ends_at, label) select v::uuid, 'a0000000-0000-0000-0000-000000000002', now(), now() + interval '8 hours', 'Matin' from ctx where k='A';
+select _fails($$insert into shifts (company_id, user_id, starts_at, ends_at) select v::uuid, 'b0000000-0000-0000-0000-000000000001', now(), now() + interval '1 hour' from ctx where k='A'$$, 'planning hors entreprise');
+insert into calendar_tokens default values;
+select _check((select count(*) = 1 from calendar_tokens), 'jeton calendrier');
+select _as('a0000000-0000-0000-0000-000000000002');
+select _check((select count(*) = 1 from notifications where kind = 'shift'), 'employé notifié du planning');
+select _check((select count(*) = 0 from calendar_tokens), 'jeton calendrier privé');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from equipments) and (select count(*) = 0 from temperature_logs) and (select count(*) = 0 from checklists)
+  and (select count(*) = 0 from checklist_checks) and (select count(*) = 0 from products) and (select count(*) = 0 from shifts), 'B isolé des opérations de A');
+select _fails($$insert into temperature_logs (company_id, equipment_id, value) select (select v::uuid from ctx where k='B'), (select v::uuid from ctx where k='eq'), 3$$, 'relevé sur équipement d''une autre entreprise');
+select _fails($$insert into products (company_id, name, dlc) select v::uuid, 'Intrus', current_date from ctx where k='A'$$, 'DLC chez une autre entreprise');
 -- Suppression de compte
 select _as('a0000000-0000-0000-0000-000000000002');
 select delete_my_account();
