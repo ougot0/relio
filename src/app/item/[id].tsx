@@ -1,11 +1,15 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, View } from 'react-native';
+import { shareItemPdf } from '../../lib/pdf';
 import { ItemView } from '../../components/ItemView';
-import { Body, Empty, HeaderButton, Loading, Screen, Title } from '../../components/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Body, Button, Card, Empty, HeaderButton, Loading, Screen, Title } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
 import type { LibraryItem } from '../../types';
+import { useColors } from '../../theme';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,6 +19,8 @@ export default function ItemScreen() {
     return data as LibraryItem | null;
   }, ['library_items'], company?.id, [id]);
 
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const c = useColors();
   if (loading) return <Loading />;
   if (!item) return <Screen><Empty icon="alert-circle-outline" text="Fiche introuvable ou supprimée." /></Screen>;
 
@@ -28,19 +34,41 @@ export default function ItemScreen() {
     ]);
   }
 
+  async function pdf() {
+    setPdfBusy(true);
+    try { await shareItemPdf(item!, company!, categoryLabel(item!.category)); }
+    catch (e) { Alert.alert('PDF', errorMessage(e)); }
+    finally { setPdfBusy(false); }
+  }
+
   return (
     <Screen>
       <Stack.Screen options={{ title: '', headerRight: () => (
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <HeaderButton icon="time-outline" label="Historique" onPress={() => router.push({ pathname: '/item/history', params: { id: item.id } })} />
-          {can('library_edit') ? <HeaderButton icon="create-outline" label="Modifier" onPress={() => router.push({ pathname: '/item/edit', params: { id: item.id } })} /> : null}
           {can('library_restore') ? <HeaderButton icon="trash-outline" label="Supprimer" onPress={remove} /> : null}
         </View>
       ) }} />
       <Title sub={categoryLabel(item.category)}>{item.title}</Title>
-      <Body muted style={{ fontSize: 13 }}>
-        Version {item.version} · modifiée par {memberName(item.updated_by)} le {new Date(item.updated_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}
-      </Body>
+      <Card onPress={() => router.push({ pathname: '/item/history', params: { id: item.id } })}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
+        <Ionicons name={item.version > 1 ? 'create-outline' : 'sparkles-outline'} size={18} color={c.gold} />
+        <View style={{ flex: 1 }}>
+          <Body style={{ fontSize: 14, fontWeight: '600' }}>
+            {item.version > 1 ? `Modifiée par ${memberName(item.updated_by)}` : `Créée par ${memberName(item.created_by)}`}
+          </Body>
+          <Body muted style={{ fontSize: 13 }}>
+            {new Date(item.updated_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })} · version {item.version} · voir l'historique
+          </Body>
+        </View>
+        <Ionicons name="chevron-forward" size={16} color={c.muted} />
+      </Card>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {can('library_edit') ? (
+          <View style={{ flex: 1 }}><Button icon="create-outline" title="Modifier" onPress={() => router.push({ pathname: '/item/edit', params: { id: item.id } })} /></View>
+        ) : null}
+        <View style={{ flex: 1 }}><Button variant="secondary" icon="document-outline" title="PDF" onPress={pdf} loading={pdfBusy} /></View>
+      </View>
       <ItemView content={item.content} />
     </Screen>
   );

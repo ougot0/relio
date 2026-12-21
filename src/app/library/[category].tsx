@@ -25,7 +25,7 @@ export default function CategoryScreen() {
       <Input placeholder="Filtrer" value={q} onChangeText={setQ} clearButtonMode="while-editing" />
       {list.length === 0 ? <Empty icon="document-outline" text="Aucune fiche dans cette catégorie." /> : list.map((i) => (
         <Row key={i.id} icon="document-text-outline" title={i.title}
-          subtitle={`v${i.version} · ${memberName(i.updated_by)} · ${new Date(i.updated_at).toLocaleDateString('fr-FR')}`}
+          subtitle={`${i.version > 1 ? 'Modifiée' : 'Créée'} par ${memberName(i.updated_by)} · ${new Date(i.updated_at).toLocaleDateString('fr-FR')}`}
           onPress={() => router.push(`/item/${i.id}`)} />
       ))}
     </Screen>
