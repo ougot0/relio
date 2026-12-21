@@ -21,6 +21,7 @@ export interface LibraryContent {
   ingredients?: { name: string; qty: string; unit: string }[];
   steps?: string[];
   checklist?: { label: string; done?: boolean }[];
+  allergens?: string[];
   photos?: string[];
   attachments?: Attachment[];
 }

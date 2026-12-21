@@ -51,6 +51,7 @@ export function itemHtml(item: LibraryItem, company: Company, categoryLabel: str
   <div class="meta">Version ${item.version} · mise à jour le ${esc(date)}</div>
   ${c.text ? `<p>${esc(c.text).replace(/\n/g, '<br/>')}</p>` : ''}
   ${fields.length ? `<h2>Informations</h2><table>${fields.map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}
+  ${c.allergens?.length ? `<h2>Allergènes</h2><p>${c.allergens.map(esc).join(', ')}</p>` : ''}
   ${c.ingredients?.length ? `<h2>Ingrédients</h2><table>${c.ingredients.map((i) => `<tr><td>${esc(i.name)}</td><td class="q">${esc(i.qty)} ${esc(i.unit)}</td></tr>`).join('')}</table>` : ''}
   ${c.steps?.length ? `<h2>Étapes</h2><ol>${c.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
   ${c.checklist?.length ? `<h2>Check-list</h2><ul class="check">${c.checklist.map((x) => `<li>${esc(x.label)}</li>`).join('')}</ul>` : ''}

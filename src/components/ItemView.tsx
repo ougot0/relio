@@ -1,15 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { scaleQuantity } from '../lib/ops';
 import { useColors } from '../theme';
 import type { LibraryContent } from '../types';
 import { FileLink, RemoteImage } from './Attachments';
-import { Body, Card, Label } from './ui';
+import { Body, Card, Chip, Label } from './ui';
+
+const FACTORS = [0.5, 1, 2, 3];
+
+/** Lien cliquable pour certains champs : adresse → Plans, téléphone → appel. */
+function fieldLink(k: string, v: string): string | null {
+  const key = k.toLowerCase();
+  if (key.includes('adresse')) return Platform.OS === 'ios' ? `maps://?q=${encodeURIComponent(v)}` : `https://maps.google.com/?q=${encodeURIComponent(v)}`;
+  const tel = v.replace(/[^+\d]/g, '');
+  if ((key.includes('téléphone') || key.includes('tel')) && tel.length >= 6) return `tel:${tel}`;
+  if (key.includes('mail') && v.includes('@')) return `mailto:${v.trim()}`;
+  return null;
+}
 
 /** Affichage en lecture d'une fiche (utilisé aussi pour les anciennes versions). */
 export function ItemView({ content }: { content: LibraryContent }) {
   const c = useColors();
   const [done, setDone] = useState<Record<number, boolean>>({});
+  const [factor, setFactor] = useState(1);
   return (
     <>
       {content.text ? <Card><Body>{content.text}</Body></Card> : null}
@@ -17,7 +31,9 @@ export function ItemView({ content }: { content: LibraryContent }) {
         <Card style={{ gap: 8 }}>
           {Object.entries(content.fields).filter(([, v]) => v).map(([k, v]) => (
             <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-              <Text style={{ color: c.muted }}>{k}</Text><Text style={{ color: c.text, flexShrink: 1, textAlign: 'right' }}>{v}</Text>
+              <Text style={{ color: c.muted }}>{k}</Text>{fieldLink(k, v) ? (
+                <Text onPress={() => Linking.openURL(fieldLink(k, v)!)} style={{ color: c.accent, flexShrink: 1, textAlign: 'right', textDecorationLine: 'underline' }}>{v}</Text>
+              ) : <Text style={{ color: c.text, flexShrink: 1, textAlign: 'right' }}>{v}</Text>}
             </View>
           ))}
         </Card>
@@ -25,11 +41,26 @@ export function ItemView({ content }: { content: LibraryContent }) {
       {content.ingredients?.length ? (
         <>
           <Label>Quantités</Label>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {FACTORS.map((f) => <Chip key={f} label={`×${String(f).replace('.', ',')}`} active={factor === f} onPress={() => setFactor(f)} />)}
+          </View>
           <Card style={{ gap: 8 }}>
             {content.ingredients.map((i, k) => (
               <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ color: c.text }}>{i.name}</Text>
-                <Text style={{ color: c.text, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{i.qty} {i.unit}</Text>
+                <Text style={{ color: c.text, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{scaleQuantity(i.qty, factor)} {i.unit}</Text>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+      {content.allergens?.length ? (
+        <>
+          <Label>Allergènes</Label>
+          <Card style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {content.allergens.map((a) => (
+              <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: c.danger }}>
+                <Ionicons name="warning-outline" size={13} color={c.danger} /><Text style={{ color: c.danger, fontSize: 13, fontWeight: '600' }}>{a}</Text>
               </View>
             ))}
           </Card>

@@ -24,10 +24,11 @@ const str = (description: string) => ({ type: 'string', description });
 const uuid = (description: string) => ({ type: 'string', format: 'uuid', description });
 const contentProps = {
   text: str('Description / introduction (texte libre)'),
-  fields: { type: 'object', additionalProperties: { type: 'string' }, description: 'Champs d\'information (ex. Rendement, Allergènes, Client…)' },
+  fields: { type: 'object', additionalProperties: { type: 'string' }, description: 'Champs d\'information (ex. Rendement, Client, Téléphone, Adresse…)' },
   ingredients: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, qty: { type: 'string' }, unit: { type: 'string' } }, required: ['name'] }, description: 'Ingrédients ou pièces : nom, quantité, unité' },
   steps: { type: 'array', items: { type: 'string' }, description: 'Étapes, dans l\'ordre' },
   checklist: { type: 'array', items: { type: 'string' }, description: 'Points de contrôle' },
+  allergens: { type: 'array', items: { type: 'string' }, description: 'Allergènes (14 allergènes UE, ex. Gluten, Lait, Œufs, Fruits à coque)' },
 };
 
 const TOOLS = [
@@ -46,6 +47,14 @@ const TOOLS = [
   { name: 'read_messages', description: 'Lit les derniers messages d\'un canal.', inputSchema: { type: 'object', properties: { channel_id: uuid('Canal'), limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: ['channel_id'] } },
   { name: 'post_message', description: 'Publie un message texte dans un canal, au nom de l\'utilisateur.', inputSchema: { type: 'object', properties: { channel_id: uuid('Canal'), body: str('Message') }, required: ['channel_id', 'body'] } },
   { name: 'create_handover', description: 'Transmet une consigne à l\'équipe suivante.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), body: str('Consigne'), shift: str('Équipe / service (ex. Soir)') }, required: ['company_id', 'body'] } },
+  { name: 'list_equipments', description: 'Liste les équipements suivis en température (frigos, congélateurs, maintien au chaud) avec plage autorisée.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise') }, required: ['company_id'] } },
+  { name: 'list_temperatures', description: 'Derniers relevés de température (HACCP), avec conformité.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), limit: { type: 'integer', minimum: 1, maximum: 200 } }, required: ['company_id'] } },
+  { name: 'record_temperature', description: 'Enregistre un relevé de température pour un équipement. Hors plage, les responsables sont alertés.', inputSchema: { type: 'object', properties: { equipment_id: uuid('Équipement'), value: { type: 'number', description: '°C' }, note: str('Note') }, required: ['equipment_id', 'value'] } },
+  { name: 'list_checklists', description: 'Liste les check-lists (ouverture, fermeture, nettoyage…) et les points cochés pour la période en cours.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise') }, required: ['company_id'] } },
+  { name: 'list_products', description: 'Produits en stock avec DLC (traçabilité).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), all: { type: 'boolean', description: 'Inclure consommés/jetés' } }, required: ['company_id'] } },
+  { name: 'add_product', description: 'Ajoute un produit avec sa DLC (date limite de consommation).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), name: str('Produit'), dlc: str('DLC AAAA-MM-JJ'), lot: str('Lot'), quantity: str('Quantité'), origin: str('Origine / fournisseur') }, required: ['company_id', 'name', 'dlc'] } },
+  { name: 'list_shifts', description: 'Planning de l\'équipe sur une période.', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), from: str('Début ISO 8601'), to: str('Fin ISO 8601') }, required: ['company_id'] } },
+  { name: 'create_shift', description: 'Planifie un service pour un membre (nécessite la permission planning).', inputSchema: { type: 'object', properties: { company_id: uuid('Entreprise'), user_id: uuid('Membre'), starts_at: str('Début ISO 8601'), ends_at: str('Fin ISO 8601'), label: str('Libellé (ex. Matin, Pâtisserie)') }, required: ['company_id', 'user_id', 'starts_at', 'ends_at'] } },
 ];
 
 function content(a: Record<string, unknown>) {
@@ -54,6 +63,7 @@ function content(a: Record<string, unknown>) {
   if (a.fields !== undefined) c.fields = a.fields;
   if (a.ingredients !== undefined) c.ingredients = (a.ingredients as { name: string; qty?: string; unit?: string }[]).map((i) => ({ name: i.name, qty: i.qty ?? '', unit: i.unit ?? '' }));
   if (a.steps !== undefined) c.steps = a.steps;
+  if (a.allergens !== undefined) c.allergens = a.allergens;
   if (a.checklist !== undefined) c.checklist = (a.checklist as string[]).map((label) => ({ label }));
   return c;
 }
@@ -125,6 +135,30 @@ async function call(db: SupabaseClient, uid: string, name: string, a: Record<str
     }
     case 'create_handover':
       return must(db.from('handovers').insert({ company_id: a.company_id, body: a.body, shift: a.shift ?? '' }).select('id').single());
+    case 'list_equipments': return must(db.from('equipments').select('id, name, kind, min_temp, max_temp').eq('company_id', a.company_id).order('name'));
+    case 'list_temperatures': return must(db.from('temperature_logs').select('id, equipment_id, value, ok, note, author_id, created_at').eq('company_id', a.company_id).order('created_at', { ascending: false }).limit(a.limit ?? 50));
+    case 'record_temperature': {
+      const eq = await must(db.from('equipments').select('company_id').eq('id', a.equipment_id).single()) as any;
+      return must(db.from('temperature_logs').insert({ company_id: eq.company_id, equipment_id: a.equipment_id, value: a.value, note: a.note ?? '' }).select('id, ok').single());
+    }
+    case 'list_checklists': {
+      const lists = await must(db.from('checklists').select('id, title, frequency, items').eq('company_id', a.company_id).order('title')) as any[];
+      const since = new Date(Date.now() - 32 * 864e5).toISOString().slice(0, 10);
+      const checks = await must(db.from('checklist_checks').select('checklist_id, period, item, user_id, created_at').eq('company_id', a.company_id).gte('period', since));
+      return { checklists: lists, checks };
+    }
+    case 'list_products': {
+      let q = db.from('products').select('id, name, lot, quantity, origin, made_on, dlc, status').eq('company_id', a.company_id).order('dlc');
+      if (!a.all) q = q.eq('status', 'en_cours');
+      return must(q);
+    }
+    case 'add_product': return must(db.from('products').insert({ company_id: a.company_id, name: a.name, dlc: a.dlc, lot: a.lot ?? '', quantity: a.quantity ?? '', origin: a.origin ?? '' }).select('id').single());
+    case 'list_shifts': {
+      const from = a.from ?? new Date(Date.now() - 864e5).toISOString();
+      const to = a.to ?? new Date(Date.now() + 14 * 864e5).toISOString();
+      return must(db.from('shifts').select('id, user_id, starts_at, ends_at, label').eq('company_id', a.company_id).gte('starts_at', from).lte('starts_at', to).order('starts_at'));
+    }
+    case 'create_shift': return must(db.from('shifts').insert({ company_id: a.company_id, user_id: a.user_id, starts_at: a.starts_at, ends_at: a.ends_at, label: a.label ?? '' }).select('id').single());
     default: throw new Error(`Outil inconnu : ${name}`);
   }
 }
@@ -153,8 +187,8 @@ Deno.serve(async (req) => {
         return ok({
           protocolVersion: m.params?.protocolVersion ?? '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'Relio', version: '1.0.0' },
-          instructions: 'Relio : espace interne d\'une entreprise (recettes, fiches techniques, procédures, tâches, consignes, messagerie). Commencez par list_companies pour connaître les entreprises et les clés de catégories. Rédigez en français.',
+          serverInfo: { name: 'Relio', version: '1.1.0' },
+          instructions: 'Relio : espace interne d\'une entreprise (recettes, fiches techniques, procédures, tâches, consignes, messagerie, opérations : températures, check-lists, DLC, planning). Commencez par list_companies pour connaître les entreprises et les clés de catégories. Rédigez en français.',
         });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: TOOLS });

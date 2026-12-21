@@ -198,6 +198,22 @@ Build n°2 (v2) envoyé à TestFlight le 21/12 vers 18:30 par l'utilisateur. Le 
 - À faire par l'utilisateur : redéployer le site (`npx expo export --platform web --clear` puis `npx eas-cli deploy --prod`), build 5, puis remplir la fiche App Store Connect (textes fournis dans la conversation) et soumettre.
 - Captures App Store générées depuis les captures du compte démo (studioyotam+demo@gmail.com, entreprise « Pâtisserie Démo ») : `store/screenshots/iphone-6.9-*.png` (1320×2868) et `ipad-13-*.png` (2064×2752, cadre iPhone : risque de remarque Apple 2.3.3, idéalement remplacer par de vraies captures iPad).
 
+
+## 6 sexies. Version 1.1.0 : « maximum de fonctionnalités » (21/12/2026)
+Demande : après l'envoi de la 1.0 à Apple, ajouter un maximum de fonctionnalités utiles aux entreprises (y compris intégrations externes), plus un kit vidéo pub pour ChatGPT.
+- **Kit vidéo pub** : `store/ad-kit/` (PROMPT.md + captures + logo), zippé dans `store/relio-pub-video.zip` (envoyé).
+- **Recherche** : apps HACCP du marché (Octopus, Komia, ePackPro, Secureat) → relevés de température avec alertes, plans de nettoyage, traçabilité/DLC, planning.
+- **Module Opérations** (Accueil › Opérations, `src/app/ops/`), migration `20261221000500_ops.sql` (appliquée en prod), tests RLS ajoutés :
+  - Températures : équipements (froid 0..4, congélation -30..-18, chaud 63..100), relevés, alerte push aux responsables hors plage, export CSV.
+  - Check-lists : quotidiennes/hebdo/mensuelles, qui a coché et quand, modèles Ouverture / Fermeture / Nettoyage.
+  - DLC / traçabilité : produits, lot, origine, DLC (raccourcis J+1..J+7), statuts consommé/jeté, export CSV.
+  - Planning : services par semaine, heures de la semaine, notification au membre, **synchro calendrier** (iPhone `webcal:` ou Google Agenda par URL) via la fonction Edge `calendar` (ICS, jeton privé par utilisateur, verify_jwt off).
+  - Nouvelle permission `ops_manage` (responsable par défaut) ; miroir dans `src/lib/permissions.ts`.
+- **Fiches** : section Allergènes (14 allergènes UE, aussi dans le PDF), multiplicateur de portions ×0,5/×1/×2/×3, champs Adresse → Plans, Téléphone → appel, e-mail → mail. Champ Téléphone ajouté aux fiches d'intervention.
+- **Connecteur Claude** (fonction `mcp` v2, version 1.1.0) : outils list_equipments, list_temperatures, record_temperature, list_checklists, list_products, add_product, list_shifts, create_shift + allergènes. Catalogue régénéré par `npx tsx scripts/gen-mcp-catalog.ts`.
+- `app.json` version → **1.1.0** (la 1.0 est en vérification Apple).
+- **À faire par l'utilisateur** : nouveau build (ZIP frais sur F:, `npm install`, `npx eas-cli build -p ios --profile production --auto-submit`) puis redéployer le site (`npx expo export --platform web --clear` + `npx eas-cli deploy --prod`).
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

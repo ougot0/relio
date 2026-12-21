@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { FileLink, RemoteImage } from '../../components/Attachments';
 import { ListEditor } from '../../components/ListEditor';
-import { Body, Button, Card, Input, Label, Loading, Screen } from '../../components/ui';
+import { Body, Button, Card, Chip, Input, Label, Loading, Screen } from '../../components/ui';
+import { ALLERGENS } from '../../lib/ops';
 import { uploadFile } from '../../lib/files';
 import { pickDocument, pickImage } from '../../lib/pickers';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -124,6 +125,17 @@ export default function EditItem() {
           <ListEditor addLabel="Ajouter un ingrédient / élément" items={content.ingredients ?? []} onChange={(ingredients) => patch({ ingredients })}
             empty={{ name: '', qty: '', unit: '' }}
             columns={[{ key: 'name', placeholder: 'Nom', flex: 2 }, { key: 'qty', placeholder: 'Qté', numeric: true }, { key: 'unit', placeholder: 'Unité' }]} />
+        </>
+      ) : null}
+      {has('allergens') ? (
+        <>
+          <Label>Allergènes</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {ALLERGENS.map((a) => {
+              const on = content.allergens?.includes(a) ?? false;
+              return <Chip key={a} label={a} active={on} onPress={() => patch({ allergens: on ? content.allergens!.filter((x) => x !== a) : [...(content.allergens ?? []), a] })} />;
+            })}
+          </View>
         </>
       ) : null}
       {has('steps') ? (
