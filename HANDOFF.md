@@ -332,6 +332,7 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
   - Google et Apple activés dans Supabase (vérifié par `/auth/v1/settings`) ;
   - `relio://auth-callback` ajouté aux Redirect URLs, `https://relio.expo.app/**` y était déjà.
 - **Vérifié sur le site en ligne** (Playwright) : le bouton Google ouvre `accounts.google.com` avec le bon ID client et le retour vers Supabase. La connexion complète avec un vrai compte reste à faire par l'utilisateur. Apple sur iPhone reste à tester après le build dans `F:\relio9`.
+- **Build 1.1.0 envoyé à TestFlight le 21/12/2026 vers 23 h**, avec métiers, connexion Google/Apple, programme, cuissons, commandes et style clair. Il a été compilé depuis `F:\relio\relio`, à partir du zip `relio-build.zip` (`git archive`) envoyé à l'utilisateur, au lieu de curl. Attention : le zip contient un dossier `relio/`, donc on obtient `F:\relio\relio` si on l'extrait dans `F:\relio`.
 - Google affiche « continuer vers gvfmafzxrdugmsffaofe.supabase.co ». Pour afficher « Relio », il faudrait un domaine personnalisé Supabase (payant).
 - L'environnement cloud « relio » autorise maintenant `relio.expo.app`, pour les tests du site.
 - Si un fournisseur n'est pas encore activé, l'app affiche « Cette méthode de connexion n'est pas encore activée. Utilisez votre e-mail. »
