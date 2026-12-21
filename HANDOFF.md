@@ -294,6 +294,15 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
   - Les membres cités sont notifiés (kind `program`).
   - Table `program_items`, migration `20261221001200_program.sql` appliquée en prod sous le nom `program` ; le trigger ne garde que les membres de l'entreprise dans `assignees`.
 
+## 6 terdecies. Onglet Cuissons (21/12/2026, toujours v1.1.0)
+- Demande : « un onglet cuisson avec toutes les cuissons, ça suffit ».
+- Nouvelle catégorie de bibliothèque `cuissons`, partagée par pâtissier et cuisinier, absente chez le plombier :
+  - champs : Température, Durée, Four, Température à cœur, Repère ;
+  - sections : texte, champs, étapes, photos.
+- Dans la liste, chaque cuisson affiche « température · durée ».
+- Le bouton « Ajouter les cuissons courantes » apparaît si la catégorie est vide et si l'utilisateur a `library_edit`. Il ajoute 22 cuissons pâtisserie et/ou 13 cuisine selon les métiers (`src/lib/cuissons.ts`, valeurs indicatives). Ce sont des fiches normales : historique, recherche, modifiables.
+- `supabase/functions/mcp/catalog.ts` a été régénéré, mais il **n'est pas redéployé** : le connecteur Claude ne connaît pas encore la clé `cuissons`. À redéployer avec la fonction `mcp` à la prochaine occasion.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

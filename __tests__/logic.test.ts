@@ -209,3 +209,16 @@ describe('semaine du programme', () => {
     expect(iso(plusDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
   });
 });
+
+import { CUISSONS_CUISINE, CUISSONS_PATISSERIE, cuissonContent } from '../src/lib/cuissons';
+describe('cuissons', () => {
+  it('catégorie partagée pâtissier + cuisinier, absente chez le plombier', () => {
+    expect(categoriesFor(['patissier', 'cuisinier']).filter((c) => c.key === 'cuissons')).toHaveLength(1);
+    expect(categoriesFor(['plombier']).some((c) => c.key === 'cuissons')).toBe(false);
+  });
+  it('cuissons courantes uniques et complètes', () => {
+    const all = [...CUISSONS_PATISSERIE, ...CUISSONS_CUISINE];
+    expect(new Set(all.map((c) => c.title)).size).toBe(all.length);
+    expect(cuissonContent(CUISSONS_PATISSERIE[0]).fields['Température']).toBe('170 °C');
+  });
+});

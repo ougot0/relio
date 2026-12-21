@@ -22,6 +22,7 @@ export const CATEGORIES: Record<string, Category> = {
   fiches_techniques: { key: 'fiches_techniques', label: 'Fiches techniques', icon: 'document-text-outline', sections: SHEET, fields: ['Rendement', 'Coût de revient'] },
   materiel: { key: 'materiel', label: 'Matériel', icon: 'construct-outline', sections: ITEM, fields: ['Marque', 'Emplacement', 'Entretien'] },
   procedures: { key: 'procedures', label: 'Procédures internes', icon: 'list-outline', sections: PROCEDURE },
+  cuissons: { key: 'cuissons', label: 'Cuissons', icon: 'flame-outline', sections: ['text', 'fields', 'steps', 'photos'], fields: ['Température', 'Durée', 'Four', 'Température à cœur', 'Repère'] },
   // Pâtissier
   recettes_patisserie: { key: 'recettes_patisserie', label: 'Recettes de pâtisserie', icon: 'ice-cream-outline', sections: RECIPE },
   procedes_fabrication: { key: 'procedes_fabrication', label: 'Procédés de fabrication', icon: 'flask-outline', sections: PROCEDURE },
