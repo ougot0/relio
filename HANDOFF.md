@@ -110,6 +110,12 @@ l'entreprise ; les employés ne paient rien.
    - `eas submit --platform ios` : envoi sur TestFlight.
    - Ces commandes demandent un compte Expo et la connexion Apple de l'utilisateur. Elles se lancent depuis son ordinateur, ou depuis une session où il peut saisir ses identifiants.
 
+## 6 bis. Build : décision prise
+- Compilation **depuis l'ordinateur de l'utilisateur** : l'environnement cloud de Claude bloque api.expo.dev, et la connexion Apple est interactive.
+- Commandes données : `git clone`, puis `git checkout claude/intelligent-keller-w6pvrf`, `npm install`, `eas login`, `eas init`, `eas build --platform ios --profile production`, et enfin `eas submit --platform ios`.
+- Le profil « development » demanderait `expo-dev-client`, qui n'est pas installé. On passe donc directement par **production + TestFlight**.
+- **En attente** : le project ID EAS, à ajouter dans `app.json` → `extra.eas.projectId` ; savoir si l'utilisateur est sur Mac ou PC ; les éventuelles erreurs de build.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
