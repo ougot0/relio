@@ -135,6 +135,8 @@ l'entreprise ; les employés ne paient rien.
   - Build 1.0.0 (2) avec envoi auto sur TestFlight programmé.
   - `app.json` (owner + projectId) et `eas.json` (submit ascAppId + appleTeamId) mis à jour dans le dépôt.
   - Erreur rencontrée avant : « Authentication with Apple Developer Portal failed… Received undefined » (bug Expo/Apple passager), résolue en relançant.
+- ✅ **Build terminé et envoyé à App Store Connect** (traitement Apple puis TestFlight : https://appstoreconnect.apple.com/apps/6850328617/testflight/ios).
+- À savoir pour les premiers tests : l'inscription envoie un e-mail de confirmation Supabase. Le lien redirige vers l'URL du site par défaut (localhost) et affiche une page d'erreur, mais le compte est bien confirmé : revenir dans l'app → « J'ai déjà un compte ». À corriger plus tard (Site URL / redirect `relio://` dans Supabase Auth, ou SMTP perso : l'envoi intégré de Supabase est limité à quelques e-mails par heure).
 - Ancienne attente (résolue) : l'ID de projet EAS (affiché par `eas init`, à mettre dans `app.json` `extra.eas.projectId`) et le résultat du build.
 
 ## 7. Prochaines étapes (ordre conseillé)
