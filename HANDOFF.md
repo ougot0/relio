@@ -326,6 +326,14 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
   1. Authentication → Sign In / Providers → **Apple** : activer, puis mettre `fr.relioapp.ios` dans « Client IDs ». Aucune clé secrète n'est nécessaire pour la connexion native sur iPhone.
   2. Google Cloud Console → créer un ID client OAuth de type « Application Web », avec l'URI de redirection `https://gvfmafzxrdugmsffaofe.supabase.co/auth/v1/callback`. Supabase → Providers → **Google** : activer, puis coller l'ID client et le code secret.
   3. Authentication → URL Configuration → Redirect URLs : ajouter `relio://auth-callback` et `https://relio.expo.app/auth-callback`.
+- **Fait par l'utilisateur le 21/12/2026** :
+  - écran de consentement Google ;
+  - ID client « Application Web » nommé « Relio », créé dans le projet Google Cloud « SimpleCommerce » ;
+  - Google et Apple activés dans Supabase (vérifié par `/auth/v1/settings`) ;
+  - `relio://auth-callback` ajouté aux Redirect URLs, `https://relio.expo.app/**` y était déjà.
+- **Vérifié sur le site en ligne** (Playwright) : le bouton Google ouvre `accounts.google.com` avec le bon ID client et le retour vers Supabase. La connexion complète avec un vrai compte reste à faire par l'utilisateur. Apple sur iPhone reste à tester après le build dans `F:\relio9`.
+- Google affiche « continuer vers gvfmafzxrdugmsffaofe.supabase.co ». Pour afficher « Relio », il faudrait un domaine personnalisé Supabase (payant).
+- L'environnement cloud « relio » autorise maintenant `relio.expo.app`, pour les tests du site.
 - Si un fournisseur n'est pas encore activé, l'app affiche « Cette méthode de connexion n'est pas encore activée. Utilisez votre e-mail. »
 
 ## 7. Prochaines étapes (ordre conseillé)
