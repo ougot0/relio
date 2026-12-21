@@ -92,6 +92,8 @@ l'entreprise ; les employés ne paient rien.
 - L'utilisateur a un compte **Apple Developer actif** et a déjà publié des applications.
 - Il est en train de créer l'app dans **App Store Connect**. Il demandait ce que sont l'« identifiant de lot » (bundle ID) et l'« UGS » (SKU) ; les explications sont en section 6.
 - **Bundle ID prévu** : `com.relio.app` (dans `app.json` → `ios.bundleIdentifier`). **Si Apple le refuse parce qu'il est déjà pris**, en choisir un autre, par exemple `com.<nom>.relio`, et **mettre à jour `app.json`** pour qu'il soit identique.
+- **Team ID Apple** : `WJ2H3THJS4` (à mettre dans `eas.json` → `submit.production.ios.appleTeamId` au moment de `eas submit`).
+- Étape actuelle : enregistrement de l'identifiant `com.relio.app` (formulaire rempli, cocher Push Notifications puis Enregistrer).
 - **SKU** : référence interne libre, par exemple `RELIO-IOS-001`.
 
 ## 6. Pas à pas Apple (rappel)
