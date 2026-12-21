@@ -1,16 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
+import { isHovered } from '../../lib/hover';
+import { showActionSheet } from '../../lib/dialog';
 import {
   AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState,
 } from 'expo-audio';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActionSheetIOS, Alert, FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View,
+  Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileLink, RemoteImage, VoicePlayer } from '../../components/Attachments';
+import { ChannelRows, useChannels } from '../../components/ChannelList';
 import { Avatar } from '../../components/ui';
+import { useDesktop } from '../../components/WebShell';
+import { useFileDrop } from '../../lib/fileDrop';
 import { uploadFile } from '../../lib/files';
+import { useWebRecorder } from '../../lib/webRecorder';
 import { pickDocument, pickImage, type Picked } from '../../lib/pickers';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useAuth } from '../../providers/AuthProvider';
@@ -20,7 +26,7 @@ import type { Message } from '../../types';
 
 const PAGE = 50;
 
-export default function ChannelScreen() {
+function Conversation() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
   const { company, member, memberName, can } = useCompany();
   const { session } = useAuth();
@@ -33,6 +39,16 @@ export default function ChannelScreen() {
   const [sending, setSending] = useState(false);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const rec = useAudioRecorderState(recorder);
+  // Web : enregistrement via le navigateur (converti en WAV, lisible sur iPhone).
+  const web = useWebRecorder();
+  const [webSecs, setWebSecs] = useState(0);
+  const isRecording = Platform.OS === 'web' ? web.isRecording : rec.isRecording;
+  const recSecs = Platform.OS === 'web' ? webSecs : Math.round((rec.durationMillis ?? 0) / 1000);
+  useEffect(() => {
+    if (!web.isRecording) return setWebSecs(0);
+    const t = setInterval(() => setWebSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [web.isRecording]);
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('messages').select('*').eq('channel_id', id).order('created_at', { ascending: false }).limit(PAGE);
@@ -80,8 +96,16 @@ export default function ChannelScreen() {
     }
   }
 
+  const dropping = useFileDrop((f) => send(f.mime?.startsWith('image/') ? 'image' : 'file', f));
+
   function attach() {
-    ActionSheetIOS.showActionSheetWithOptions(
+    if (Platform.OS === 'web') {
+      return showActionSheet({ options: ['Photo', 'Document', 'Annuler'], cancelButtonIndex: 2 }, async (i) => {
+        const f = i === 0 ? await pickImage() : i === 1 ? await pickDocument() : null;
+        if (f) send(i === 1 ? 'file' : 'image', f);
+      });
+    }
+    showActionSheet(
       { options: ['Prendre une photo', 'Photothèque', 'Document', 'Annuler'], cancelButtonIndex: 3 },
       async (i) => {
         const f = i === 0 ? await pickImage(true) : i === 1 ? await pickImage() : i === 2 ? await pickDocument() : null;
@@ -91,6 +115,15 @@ export default function ChannelScreen() {
   }
 
   async function toggleRecord() {
+    if (Platform.OS === 'web') {
+      if (web.isRecording) {
+        const f = await web.stop();
+        if (f) send('voice', f);
+      } else if (!(await web.start())) {
+        Alert.alert('Micro', "Autorisez l'accès au micro dans votre navigateur (icône à gauche de l'adresse).");
+      }
+      return;
+    }
     if (rec.isRecording) {
       await recorder.stop();
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
@@ -109,7 +142,7 @@ export default function ChannelScreen() {
     if (can('messages_pin')) opts.push(m.pinned ? 'Désépingler' : 'Épingler');
     if (m.author_id === uid) opts.push('Supprimer');
     opts.push('Annuler');
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheet(
       { options: opts, cancelButtonIndex: opts.length - 1, destructiveButtonIndex: opts.indexOf('Supprimer') },
       async (i) => {
         const o = opts[i];
@@ -158,6 +191,12 @@ export default function ChannelScreen() {
           {m.kind === 'voice' && m.attachment_path ? <VoicePlayer path={m.attachment_path} /> : null}
           {m.kind === 'file' && m.attachment_path ? <FileLink path={m.attachment_path} name={m.attachment_name ?? 'Document'} /> : null}
         </View>
+        {Platform.OS === 'web' ? (
+          <Pressable onPress={() => actions(m)} accessibilityLabel="Actions sur le message" hitSlop={8}
+            style={(st) => ({ padding: 4, borderRadius: 8, alignSelf: 'flex-start', opacity: isHovered(st) ? 1 : 0.45 })}>
+            <Ionicons name="ellipsis-horizontal" size={18} color={c.muted} />
+          </Pressable>
+        ) : null}
       </Pressable>
     );
   };
@@ -175,6 +214,12 @@ export default function ChannelScreen() {
       ) : null}
       <FlatList inverted data={messages} keyExtractor={(m) => m.id} renderItem={renderItem}
         onEndReached={loadMore} onEndReachedThreshold={0.3} contentContainerStyle={{ paddingVertical: space.sm }} />
+      {dropping ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: 8, left: 8, right: 8, bottom: 8, borderRadius: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: c.gold, backgroundColor: c.bg + 'E6', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="cloud-upload-outline" size={36} color={c.gold} />
+          <Text style={{ color: c.text, fontSize: 16, marginTop: 8 }}>Déposez pour envoyer dans # {name ?? 'Canal'}</Text>
+        </View>
+      ) : null}
       {replyTo ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: space.lg, paddingVertical: 8, backgroundColor: c.soft }}>
           <Ionicons name="return-down-forward" size={16} color={c.accent} />
@@ -185,12 +230,18 @@ export default function ChannelScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: space.sm, paddingBottom: Math.max(insets.bottom, space.sm),
         borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card }}>
         <Pressable onPress={attach} accessibilityLabel="Joindre" style={{ padding: 8 }}><Ionicons name="add-circle-outline" size={28} color={c.accent} /></Pressable>
-        {rec.isRecording ? (
+        {isRecording ? (
           <View style={{ flex: 1, height: 40, justifyContent: 'center' }}>
-            <Text style={{ color: c.danger, fontWeight: '600' }}>● Enregistrement… {Math.round((rec.durationMillis ?? 0) / 1000)} s</Text>
+            <Text style={{ color: c.danger, fontWeight: '600' }}>● Enregistrement… {recSecs} s</Text>
           </View>
         ) : (
           <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={c.muted} multiline
+            accessibilityLabel="Message"
+            onKeyPress={(e) => {
+              // Web : Entrée envoie, Maj+Entrée va à la ligne.
+              const k = e.nativeEvent as unknown as { key: string; shiftKey?: boolean; isComposing?: boolean };
+              if (Platform.OS === 'web' && k.key === 'Enter' && !k.shiftKey && !k.isComposing) { e.preventDefault(); send(); }
+            }}
             style={{ flex: 1, maxHeight: 120, minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, fontSize: 16, color: c.text, backgroundColor: c.bg }} />
         )}
         {text.trim() ? (
@@ -198,11 +249,28 @@ export default function ChannelScreen() {
             <Ionicons name="arrow-up-circle" size={32} color={c.accent} />
           </Pressable>
         ) : (
-          <Pressable onPress={toggleRecord} disabled={sending} accessibilityLabel={rec.isRecording ? 'Envoyer le vocal' : 'Enregistrer un vocal'} style={{ padding: 8 }}>
-            <Ionicons name={rec.isRecording ? 'stop-circle' : 'mic-outline'} size={30} color={rec.isRecording ? c.danger : c.accent} />
+          <Pressable onPress={toggleRecord} disabled={sending} accessibilityLabel={isRecording ? 'Envoyer le vocal' : 'Enregistrer un vocal'} style={{ padding: 8 }}>
+            <Ionicons name={isRecording ? 'stop-circle' : 'mic-outline'} size={30} color={isRecording ? c.danger : c.accent} />
           </Pressable>
         )}
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+/** Ordinateur : liste des canaux à gauche, conversation à droite. Ailleurs : la conversation seule. */
+export default function ChannelScreen() {
+  const desktop = useDesktop();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { channels } = useChannels();
+  const c = useColors();
+  if (!desktop) return <Conversation />;
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: c.bg }}>
+      <ScrollView style={{ width: 340, flexGrow: 0, borderRightWidth: 1, borderRightColor: c.border }} contentContainerStyle={{ padding: 16, gap: 10 }}>
+        <ChannelRows channels={channels} activeId={id} replace />
+      </ScrollView>
+      <View style={{ flex: 1, minWidth: 0 }}><Conversation key={id} /></View>
+    </View>
   );
 }

@@ -1,0 +1,43 @@
+# Met le site https://relio.expo.app en ligne à chaque push sur la branche commune.
+# Même code que l'app iPhone (cible web d'Expo) : chaque modification de l'app arrive sur le site.
+# Secret requis : EXPO_TOKEN (GitHub › Settings › Secrets and variables › Actions).
+name: Site web (relio.expo.app)
+
+on:
+  push:
+    branches: [claude/intelligent-keller-w6pvrf]
+  workflow_dispatch:
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Valeurs publiques reprises de eas.json (profil production).
+      EXPO_PUBLIC_SUPABASE_URL: https://gvfmafzxrdugmsffaofe.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_OdOw2jGpJ9OHvK1m1i09_g_vobhvXnr
+      EXPO_PUBLIC_WEB_URL: https://relio.expo.app
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Export du site
+        run: npx expo export --platform web
+      - name: Vérifier le jeton Expo
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Secret EXPO_TOKEN manquant : voir HANDOFF.md (section Site web) pour l'ajouter."
+            exit 1
+          fi
+      - name: Mise en ligne (EAS Hosting)
+        run: npx eas-cli@latest deploy --prod --non-interactive

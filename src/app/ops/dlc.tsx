@@ -1,7 +1,8 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from '../../components/DateField';
+import { showActionSheet } from '../../lib/dialog';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { Badge, Body, Button, Card, Chip, Empty, HeaderButton, Input, Label, Screen } from '../../components/ui';
 import { dlcState, fmtDate, isoDate, toCsv, type Product } from '../../lib/ops';
 import { shareText } from '../../lib/share';
@@ -40,7 +41,7 @@ export default function Dlc() {
   }
 
   function act(p: Product) {
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheet(
       { title: p.name, options: ['Marquer consommé', 'Marquer jeté', 'Remettre en stock', 'Annuler'], cancelButtonIndex: 3, destructiveButtonIndex: 1 },
       async (i) => {
         const status = (['consomme', 'jete', 'en_cours'] as const)[i];

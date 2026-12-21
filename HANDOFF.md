@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque tâche. Pour reprendre : ouvrir une nouvelle discussion dans ce dépôt,
 > donner ce fichier et dire « lis HANDOFF.md et continue ».
-> Dernière mise à jour : 21/12/2026.
+> Dernière mise à jour : 21/12/2026 (discussion Site web : voir section 9).
 
 ## 1. Le projet en une phrase
 Relio : application iPhone professionnelle **en français** pour les entreprises et leurs employés.
@@ -259,3 +259,42 @@ npm install
 npm run typecheck && npm test && npm run test:db
 EXPO_OFFLINE=1 npx expo install <paquet>   # api.expo.dev bloqué dans l'environnement cloud de Claude
 ```
+
+## 9. Site web (discussion « Site », même code Expo)
+Objectif : https://relio.expo.app = toutes les fonctionnalités de l'app, confortable sur ordinateur, tablette et téléphone, synchronisé automatiquement avec l'app (même code, même Supabase).
+
+### Fait (21/12/2026)
+- **Audit** : toutes les pages s'ouvraient, mais sur le web `Alert.alert` ne fait rien (react-native-web), `Alert.prompt` et `ActionSheetIOS` n'existent pas, le sélecteur de dates iPhone non plus ; Entrée n'envoyait pas ; pas de mise en page ordinateur.
+- **Outils communs (iPhone inchangé)** :
+  - `src/lib/dialog.ts` + `src/components/DialogHost.tsx` (monté dans `app/_layout`) : sur le web, `Alert.alert` et `Alert.prompt` sont remplacés automatiquement par une fenêtre maison (Échap = annuler, Entrée = valider). Aucun écran à modifier : **continuer d'utiliser `Alert.alert` / `Alert.prompt` normalement**. `confirm()` disponible (promesse).
+  - `showActionSheet()` (même signature que `ActionSheetIOS.showActionSheetWithOptions`) : natif sur iPhone, menu maison ailleurs. **Ne plus importer `ActionSheetIOS` directement.**
+  - `src/components/DateField.tsx` / `DateField.web.tsx` : remplace `@react-native-community/datetimepicker` (mêmes props). iPhone = sélecteur natif, web = champ HTML date/heure. **Importer `DateField` au lieu de datetimepicker.**
+  - `src/lib/webRecorder.ts` : messages vocaux depuis le navigateur (MediaRecorder), convertis en **WAV 16 kHz** pour être lus aussi sur iPhone (l'iPhone ne lit pas le WebM de Chrome). Testé : enregistrer → envoyer → écouter.
+  - `uploadFile` (`src/lib/files.ts`) : sur le web lit les URI `blob:`/`data:` avec `fetch`.
+  - `src/lib/fileDrop.ts` : glisser-déposer un fichier sur une conversation (ordinateur).
+  - PDF des fiches : sur le web, impression via un cadre invisible (« Enregistrer en PDF » du navigateur) — `printHtmlWeb` dans `src/lib/pdf.ts`.
+  - `shareMessage()` (`src/lib/share.ts`) : partage du navigateur, sinon copie dans le presse-papiers (codes d'invitation, bons de commande).
+  - Push : désactivé sur le web (il faudrait des clés VAPID, optionnel). Le badge de notifications non lues est en temps réel dans la barre latérale.
+- **Ordinateur (≥ 1024 px)** : `src/components/WebShell.tsx` = barre latérale fixe (logo, entreprise, Accueil, Messages, Bibliothèque, Tâches, Stock, Opérations, RH, Recherche, Notifications + badge, Profil, Administration pour dirigeant/responsable) ; la barre d'onglets du bas est masquée. `useDesktop()` pour savoir si on est sur ordinateur. Contenu centré (MAX_WIDTH 760 déjà dans `Screen`).
+  - Messagerie en **deux colonnes** (`src/components/ChannelList.tsx`, `(tabs)/messages.tsx`, `channel/[id].tsx`) ; Entrée envoie, Maj+Entrée = retour à la ligne ; bouton « … » sur chaque message (au lieu de l'appui long).
+  - Survol (cartes bordées d'or), curseur main, focus clavier visible (CSS dans `public/index.html`), `accessibilityLabel` automatique sur les champs (`Input`) et boutons d'en-tête.
+  - Titre d'onglet par page (`src/lib/webTitle.ts` — **ajouter une ligne pour chaque nouvel écran**), page 404 française (`app/+not-found.tsx`), `public/index.html` (lang fr, description, Open Graph `public/og.png`, apple-touch-icon).
+- **Mot de passe oublié** (demandé dans la liste ; absent de l'app) : bouton sur « Se connecter » → e-mail Supabase → page `app/reset-password.tsx` (web) pour choisir un nouveau mot de passe. Marche aussi depuis l'iPhone (le lien ouvre le site).
+- **Mise en ligne automatique** : `.github/workflows/web-deploy.yml` (push sur `claude/intelligent-keller-w6pvrf` ou lancement manuel) : `npm ci` → typecheck → tests → `expo export --platform web` → `eas-cli deploy --prod`. **Nécessite le secret GitHub `EXPO_TOKEN`** (à créer par l'utilisateur, voir plus bas).
+- **Tests du site** : `npm run test:e2e` (Playwright, `e2e/`, `playwright.config.ts`, voir `e2e/README.md`). Parcours entreprise (création + code), employé (rejoindre), synchro temps réel 2 navigateurs (message + fiche), isolation entre entreprises, et chaque écran sans erreur à 390 / 834 / 1440 px. **10/10 réussis.** Comptes de test dédiés créés puis **supprimés** (`e2e/accounts.sql` pour les recréer/supprimer). Reste dans Storage un fichier test orphelin `company-files/65ed95d4…/messages/…wav` (2 s, sans danger ; suppression possible dans Supabase › Storage — impossible en SQL).
+- Règle d'or vérifiée : `EXPO_OFFLINE=1 npx expo export --platform ios` OK ; typecheck, 17 tests, tests base OK.
+
+### À faire par l'utilisateur
+1. **Jeton Expo pour la mise en ligne auto** : expo.dev › Account settings › Access tokens › Create token (nom « github-relio ») → copier. Puis GitHub › dépôt relio › Settings › Secrets and variables › Actions › New repository secret : Name `EXPO_TOKEN`, Secret = le jeton → Add secret. Ensuite GitHub › Actions › « Site web (relio.expo.app) » › Run workflow (ou attendre le prochain push).
+2. Supabase › Authentication › URL Configuration : vérifier que `https://relio.expo.app` (Site URL) et `https://relio.expo.app/**` (Redirect URLs) y sont (déjà réglé d'après la section 6 ; non vérifiable d'ici).
+
+### Reste à faire (prochaines tâches Site)
+- Bibliothèque en deux colonnes (liste + fiche côte à côte) sur ordinateur.
+- Web Push (optionnel, clés VAPID nécessaires) ; aujourd'hui notifications en temps réel dans la page.
+- Passer en revue écran par écran les formulaires longs (stock/item, item/edit) sur ordinateur pour l'ergonomie (fonctionnels aujourd'hui).
+
+### Pièges web (pour les deux discussions)
+- `Alert.alert` ne fait rien sur react-native-web : c'est corrigé globalement par `lib/dialog.ts`, rien à faire. Mais `ActionSheetIOS`, `Alert.prompt` natif, datetimepicker, `expo-file-system` (`File`), `expo-print`, `Share.share` (sur ordinateur) ne marchent pas sur le web → utiliser `showActionSheet`, `DateField`, `uploadFile`, `shareMessage`, `shareText`.
+- Les écrans d'une pile restent montés mais cachés : dans les tests, filtrer `{ visible: true }`.
+- Le site est l'export `dist/` (single page) ; `public/` est copié tel quel (index.html sert de modèle).
+- Accès réseau de cette session Claude : `gvfmafzxrdugmsffaofe.supabase.co` ajouté aux hôtes autorisés (environnement « relio ») pour tester.

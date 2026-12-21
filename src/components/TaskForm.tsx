@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from './DateField';
 import { useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { uploadFile } from '../lib/files';

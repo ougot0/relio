@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import { showActionSheet } from '../../lib/dialog';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, Linking, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import { Body, Button, Card, Empty, Input, Screen } from '../../components/ui';
 import type { Supplier } from '../../lib/stock';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -33,7 +34,7 @@ export default function Suppliers() {
       { text: 'Supprimer', style: 'destructive', onPress: async () => { const { error } = await supabase.from('suppliers').delete().eq('id', s.id); if (error) Alert.alert('Erreur', errorMessage(error)); } },
     ]) });
     if (!opts.length) return;
-    ActionSheetIOS.showActionSheetWithOptions({ title: s.name, options: [...opts.map((o) => o.label), 'Annuler'], cancelButtonIndex: opts.length,
+    showActionSheet({ title: s.name, options: [...opts.map((o) => o.label), 'Annuler'], cancelButtonIndex: opts.length,
       destructiveButtonIndex: opts.findIndex((o) => o.danger) }, (i) => opts[i]?.run());
   }
 

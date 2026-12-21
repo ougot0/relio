@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import { shareMessage } from '../../lib/share';
 import { useState } from 'react';
-import { Alert, Share, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { Badge, Body, Button, Card, Chip, Label, Screen } from '../../components/ui';
 import { ROLE_LABELS } from '../../lib/permissions';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -66,7 +67,7 @@ export default function Invitations() {
             {active ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1 }}><Button variant="secondary" icon="share-outline" title="Partager"
-                  onPress={() => Share.share({ message: `Rejoignez ${company?.name} sur Relio avec le code : ${inv.code}` })} /></View>
+                  onPress={() => shareMessage(`Rejoignez ${company?.name} sur Relio avec le code : ${inv.code}`)} /></View>
                 <View style={{ flex: 1 }}><Button variant="danger" title="Révoquer" onPress={() => revoke(inv)} /></View>
               </View>
             ) : null}

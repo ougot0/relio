@@ -1,5 +1,6 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 import type { Company, LibraryItem } from '../types';
 import { signedUrl } from './files';
 
@@ -67,6 +68,24 @@ export async function shareItemPdf(item: LibraryItem, company: Company, category
     ...(item.content?.photos ?? []).slice(0, 6).map((p) => dataUrl('company-files', p)),
   ]);
   const html = itemHtml(item, company, categoryLabel, logo, photos.filter((p): p is string => !!p));
+  if (Platform.OS === 'web') return printHtmlWeb(html, item.title);
   const { uri } = await Print.printToFileAsync({ html });
   await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: item.title });
+}
+
+/** Web : imprime la page dans un cadre invisible (le navigateur propose « Enregistrer en PDF »). */
+export function printHtmlWeb(html: string, title: string) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
+  frame.srcdoc = html.replace('<head>', `<head><title>${esc(title)}</title>`);
+  frame.onload = () => {
+    const w = frame.contentWindow!;
+    const images = Array.from(w.document.images);
+    Promise.all(images.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))).then(() => {
+      w.focus(); w.print();
+      setTimeout(() => frame.remove(), 60_000);
+    });
+  };
+  document.body.appendChild(frame);
 }

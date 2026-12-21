@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { IconName } from '../../components/ui';
+import { useDesktop } from '../../components/WebShell';
 import { display, useColors } from '../../theme';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
@@ -13,10 +14,11 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 
 export default function TabsLayout() {
   const c = useColors();
+  const desktop = useDesktop(); // ordinateur : la barre latérale remplace les onglets
   return (
     <Tabs screenOptions={{
+      tabBarStyle: desktop ? { display: 'none' } : { backgroundColor: c.card, borderTopColor: c.border },
       tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted,
-      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
       headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerTitleStyle: { color: c.text, fontFamily: display, fontSize: 19 },
       tabBarLabelStyle: { fontSize: 11, letterSpacing: 0.2 },
     }}>

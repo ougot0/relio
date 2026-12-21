@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import type { ComponentProps, ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { useSignedUrl } from '../lib/files';
+import { isHovered } from '../lib/hover';
 import { display, radius, space, useColors } from '../theme';
 
 /** Largeur de lecture maximale (iPad / Mac). */
@@ -78,6 +79,7 @@ export function Input(props: TextInputProps & { label?: string }) {
       {label ? <Text style={{ fontSize: 14, color: c.muted, fontWeight: '500' }}>{label}</Text> : null}
       <TextInput
         placeholderTextColor={c.muted}
+        accessibilityLabel={label ?? props.placeholder}
         {...rest}
         style={[styles.input, { backgroundColor: c.card, color: c.text, borderColor: c.border },
           props.multiline ? { minHeight: 96, textAlignVertical: 'top', paddingTop: 12 } : null, style]}
@@ -90,16 +92,19 @@ export function Card({ children, onPress, style }: { children: ReactNode; onPres
   const c = useColors();
   const s = [styles.card, { backgroundColor: c.card, borderColor: c.border, shadowColor: '#000' }, style];
   return onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => [...s, { opacity: pressed ? 0.7 : 1 }]}>{children}</Pressable>
+    <Pressable onPress={onPress} accessibilityRole="button"
+      style={(st) => [...s, { opacity: st.pressed ? 0.7 : 1 }, isHovered(st) ? { borderColor: c.gold } : null]}>{children}</Pressable>
   ) : <View style={s}>{children}</View>;
 }
 
-export function Row({ icon, leading, title, subtitle, right, onPress, tint }: {
+export function Row({ icon, leading, title, subtitle, right, onPress, tint, active }: {
   icon?: IconName; leading?: ReactNode; title: string; subtitle?: string; right?: ReactNode; onPress?: () => void; tint?: string;
+  /** Élément sélectionné (listes en deux colonnes sur ordinateur). */
+  active?: boolean;
 }) {
   const c = useColors();
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, ...(active ? { borderColor: c.gold, backgroundColor: c.soft } : null) }}>
       {leading ?? (icon ? (
         <View style={[styles.iconBox, { backgroundColor: c.soft }]}><Ionicons name={icon} size={20} color={tint ?? c.accent} /></View>
       ) : null)}
@@ -160,7 +165,8 @@ export function Badge({ label, color }: { label: string; color: string }) {
 export function HeaderButton({ icon, onPress, label }: { icon: IconName; onPress: () => void; label: string }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={10} style={{ paddingHorizontal: 4 }}>
+    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={10}
+      style={{ paddingHorizontal: 4, marginRight: Platform.OS === 'web' ? 12 : 0 }}>
       <Ionicons name={icon} size={24} color={c.accent} />
     </Pressable>
   );

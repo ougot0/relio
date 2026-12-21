@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from '../../components/DateField';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { Stack } from 'expo-router';

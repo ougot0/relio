@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import { showActionSheet } from '../../lib/dialog';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { Badge, Body, Button, Card, Chip, Empty, HeaderButton, Input, Label, Screen } from '../../components/ui';
 import { EQUIPMENT_KINDS, fmtDateTime, toCsv, type Equipment, type EquipmentKind, type TemperatureLog } from '../../lib/ops';
 import { shareText } from '../../lib/share';
@@ -53,7 +54,7 @@ export default function Temperatures() {
   }
 
   function manageEquipment(e: Equipment) {
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheet(
       { title: e.name, options: ['Supprimer l\'équipement et ses relevés', 'Annuler'], destructiveButtonIndex: 0, cancelButtonIndex: 1 },
       async (i) => {
         if (i !== 0) return;

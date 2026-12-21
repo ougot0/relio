@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
-import { ActionSheetIOS, Alert, Share } from 'react-native';
+import { shareMessage } from '../../lib/share';
+import { showActionSheet } from '../../lib/dialog';
+import { Alert } from 'react-native';
 import { Badge, Body, Card, Empty, Screen } from '../../components/ui';
 import { fmtEuro, fmtNum, orderText, type PurchaseOrder, type Supplier } from '../../lib/stock';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -25,7 +27,7 @@ export default function Orders() {
   function act(o: PurchaseOrder) {
     const s = sup(o.supplier_id);
     const opts: { label: string; run: () => void }[] = [
-      { label: 'Partager le bon', run: () => Share.share({ message: orderText(company!.name, s?.contact || s?.name || '', o.lines) }) },
+      { label: 'Partager le bon', run: () => shareMessage(orderText(company!.name, s?.contact || s?.name || '', o.lines)) },
     ];
     if (o.status === 'envoyee' && can('ops_manage')) {
       opts.unshift({ label: 'Marquer reçue (ajoute au stock)', run: async () => {
@@ -37,7 +39,7 @@ export default function Orders() {
         if (error) Alert.alert('Erreur', errorMessage(error));
       } });
     }
-    ActionSheetIOS.showActionSheetWithOptions({ title: s?.name ?? 'Commande', options: [...opts.map((x) => x.label), 'Fermer'], cancelButtonIndex: opts.length }, (i) => opts[i]?.run());
+    showActionSheet({ title: s?.name ?? 'Commande', options: [...opts.map((x) => x.label), 'Fermer'], cancelButtonIndex: opts.length }, (i) => opts[i]?.run());
   }
 
   return (

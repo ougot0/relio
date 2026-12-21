@@ -8,7 +8,9 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "web:build": "expo export --platform web",
+    "test:e2e": "expo export --platform web && playwright test --trace off"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -38,6 +40,7 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/jest": "^30.0.0",
     "@types/react": "^19.3.4",
     "jest": "^30.5.2",
@@ -45,6 +48,10 @@
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/"
+    ]
   }
 }

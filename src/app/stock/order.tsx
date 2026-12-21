@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router';
+import { shareMessage } from '../../lib/share';
+import { showActionSheet } from '../../lib/dialog';
 import { useEffect, useState } from 'react';
-import { ActionSheetIOS, Alert, Linking, Share, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Text, TextInput, View } from 'react-native';
 import { ProductEmoji } from '../../components/EmojiPicker';
 import { Body, Button, Card, Empty, Label, Screen } from '../../components/ui';
 import { fmtEuro, fmtNum, orderText, parseNum, toOrder, type OrderLine, type StockItem, type Supplier } from '../../lib/stock';
@@ -48,8 +50,8 @@ export default function Order() {
     const options: { label: string; run: () => Promise<unknown> }[] = [];
     if (supplier?.email) options.push({ label: `E-mail à ${supplier.email}`, run: () => Linking.openURL(`mailto:${supplier.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`) });
     if (supplier?.phone) options.push({ label: `SMS au ${supplier.phone}`, run: () => Linking.openURL(`sms:${supplier.phone.replace(/[^+\d]/g, '')}&body=${encodeURIComponent(text)}`) });
-    options.push({ label: 'WhatsApp, Messages, autre…', run: () => Share.share({ message: text }) });
-    ActionSheetIOS.showActionSheetWithOptions(
+    options.push({ label: 'WhatsApp, Messages, autre…', run: () => shareMessage(text) });
+    showActionSheet(
       { title: 'Envoyer la commande', options: [...options.map((o) => o.label), 'Annuler'], cancelButtonIndex: options.length },
       async (k) => {
         const o = options[k];

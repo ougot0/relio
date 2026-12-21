@@ -1,5 +1,6 @@
 import { router, Stack } from 'expo-router';
-import { ActionSheetIOS, Alert } from 'react-native';
+import { showActionSheet } from '../../lib/dialog';
+import { Alert } from 'react-native';
 import { Button, HeaderButton, Label, Row, Screen } from '../../components/ui';
 import type { IconName } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -24,7 +25,7 @@ export default function Library() {
   }
 
   function manage(id: string, label: string) {
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheet(
       { title: label, options: ['Renommer', 'Supprimer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       (i) => {
         if (i === 0) Alert.prompt('Renommer', undefined, async (v) => {

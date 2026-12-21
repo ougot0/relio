@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Body, Button, Input, Screen, Title } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
 
@@ -27,6 +27,15 @@ export default function Auth() {
     }
   }
 
+  async function forgot() {
+    const target = email.trim().toLowerCase();
+    if (!target.includes('@')) return Alert.alert('Mot de passe oublié', 'Saisissez d\'abord votre e-mail ci-dessus.');
+    const site = process.env.EXPO_PUBLIC_WEB_URL || (Platform.OS === 'web' ? window.location.origin : 'https://relio.expo.app');
+    const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: `${site}/reset-password` });
+    if (error) return Alert.alert('Erreur', errorMessage(error));
+    Alert.alert('E-mail envoyé', `Si un compte existe pour ${target}, vous allez recevoir un lien pour choisir un nouveau mot de passe.`);
+  }
+
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Screen>
@@ -35,6 +44,7 @@ export default function Auth() {
         <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry textContentType={signUp ? 'newPassword' : 'password'} />
         <Button title={signUp ? 'Créer mon compte' : 'Se connecter'} onPress={submit} loading={busy} disabled={!email || password.length < 6} />
         <Button variant="ghost" title={signUp ? "J'ai déjà un compte" : 'Créer un compte'} onPress={() => setSignUp(!signUp)} />
+        {!signUp ? <Button variant="ghost" title="Mot de passe oublié ?" onPress={forgot} /> : null}
         <Body muted style={{ fontSize: 13, textAlign: 'center' }}>
           Vos données sont stockées dans un espace privé, isolé de celui des autres entreprises.
         </Body>

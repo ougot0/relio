@@ -3,9 +3,13 @@ import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
+import { DialogHost } from '../components/DialogHost';
 import { Loading } from '../components/ui';
+import { WebShell } from '../components/WebShell';
+import '../lib/dialog';
 import { registerPush } from '../lib/push';
 import { isConfigured } from '../lib/supabase';
+import { useWebTitle } from '../lib/webTitle';
 import { AuthProvider, useAuth } from '../providers/AuthProvider';
 import { CompanyProvider, useCompany } from '../providers/CompanyProvider';
 import { display, useColors } from '../theme';
@@ -19,7 +23,7 @@ function Gate() {
   useEffect(() => {
     if (loading || (session && cLoading)) return;
     const top = segments[0];
-    if (top === 'oauth' || top === 'confirmed' || top === 'privacy' || top === 'support') return; // pages web publiques
+    if (top === 'oauth' || top === 'confirmed' || top === 'privacy' || top === 'support' || top === '+not-found' || top === 'reset-password') return; // pages web publiques
     if (!session) {
       if (top !== '(auth)') router.replace('/welcome');
     } else if (companies.length === 0) {
@@ -32,8 +36,13 @@ function Gate() {
   useEffect(() => { if (session) registerPush(session.user.id); }, [session]);
   useEffect(() => { setAudioModeAsync({ playsInSilentMode: true }).catch(() => {}); }, []);
 
+  useWebTitle();
+  const top = segments[0] as string | undefined;
+  const shell = !!session && companies.length > 0 && !['(auth)', 'onboarding', 'oauth', 'confirmed', '+not-found', 'reset-password'].includes(top ?? '');
+
   if (loading) return <Loading />;
   return (
+    <WebShell enabled={shell}>
     <Stack screenOptions={{
       headerTintColor: c.accent, headerStyle: { backgroundColor: c.bg }, headerTitleStyle: { color: c.text, fontFamily: display },
       headerShadowVisible: false, contentStyle: { backgroundColor: c.bg }, headerBackButtonDisplayMode: 'minimal',
@@ -42,6 +51,7 @@ function Gate() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
     </Stack>
+    </WebShell>
   );
 }
 
@@ -60,6 +70,7 @@ export default function RootLayout() {
       <CompanyProvider>
         <StatusBar style="auto" />
         <Gate />
+        <DialogHost />
       </CompanyProvider>
     </AuthProvider>
   );
