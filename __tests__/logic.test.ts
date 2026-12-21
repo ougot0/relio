@@ -199,3 +199,13 @@ describe('mentions sans @', () => {
     expect(detectPeople('Crème yotamique', team)).toEqual([]);
   });
 });
+
+import { addDays as plusDays, isoDate as iso, monday } from '../src/lib/ops';
+describe('semaine du programme', () => {
+  it('trouve le lundi', () => {
+    expect(iso(monday(new Date(2026, 11, 21)))).toBe('2026-12-21'); // lundi
+    expect(iso(monday(new Date(2026, 11, 27)))).toBe('2026-12-21'); // dimanche
+    expect(iso(monday(new Date(2026, 11, 27), 1))).toBe('2026-12-28');
+    expect(iso(plusDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
+  });
+});

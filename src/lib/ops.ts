@@ -75,3 +75,11 @@ export function fmtDateTime(iso: string) {
 export function fmtDate(iso: string) {
   return new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+/** Lundi de la semaine de `d`, décalé de `weeks` semaines. */
+export function monday(d: Date, weeks = 0): Date {
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + weeks * 7);
+  m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  return m;
+}
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);

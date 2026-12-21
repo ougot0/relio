@@ -289,7 +289,8 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - **Programme** (`src/app/program.tsx`, Accueil → Programme) : ce qu'il y a à faire tel jour, en texte libre (ex. « Crémeux passion Yotam »).
   - **Mentions sans @** : dès qu'on tape le début d'un prénom ou d'un nom, Relio propose les membres. En touchant une suggestion, le prénom est complété. Les prénoms écrits en entier sont aussi détectés.
   - Code des mentions : `src/lib/mentions.ts`.
-  - Cocher fait / pas fait, reporter au lendemain, supprimer (auteur ou `ops_manage`), filtre « Moi », navigation par jour (Demain par défaut).
+  - Cocher fait / pas fait, reporter au lendemain, supprimer (auteur ou `ops_manage`), filtre « Moi ».
+  - **Vue semaine du lundi au dimanche** (demande de l'utilisateur) : flèches de semaine, 7 pastilles Lun…Dim avec date et point s'il reste à faire. Le jour choisi (demain par défaut) reçoit les ajouts. En dessous, toute la semaine est listée jour par jour. Helpers `monday` / `addDays` dans `src/lib/ops.ts`.
   - Les membres cités sont notifiés (kind `program`).
   - Table `program_items`, migration `20261221001200_program.sql` appliquée en prod sous le nom `program` ; le trigger ne garde que les membres de l'entreprise dans `assignees`.
 
