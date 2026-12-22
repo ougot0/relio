@@ -381,6 +381,16 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 
 - **22/12/2026 15:27 : renvoyé à Apple.** Version 1.0 renommée 1.1.0, build **1.1.0 (8)** (avec scan photo), compte démo + texte anglais dans « Remarques » et en réponse au message d'Apple ; vidéo envoyée en lien iCloud (le téléversement du fichier bloquait en 5G). État : « En attente de vérification ». Prochaine étape : attendre la réponse d'Apple (24–48 h).
 
+## 6 novodecies. Annuaire de fournisseurs (22/12/2026)
+- Demande : liste de fournisseurs par métier avec logo, un fournisseur par produit, bouton Commander qui ouvre l'app (sinon le site) du fournisseur et, si possible, remplit son panier.
+- Limite expliquée à l'utilisateur : remplir le panier d'une autre app est impossible sans partenariat/API du fournisseur. Solution : la liste est copiée dans le presse-papier puis l'adresse du fournisseur est ouverte (iOS ouvre l'app si elle gère ce lien, sinon le site).
+- `src/lib/supplierCatalog.ts` : ~75 fournisseurs réels (Metro, Promocash, Transgourmet, Sysco, Pomona…, Valrhona, Cacao Barry, Disgroup By'VF, France Boissons, coiffure : Pro-Duo, Gouiran…, bâtiment : Cedeo, Téréva, Rexel, Point.P…, garage, nettoyage, fournitures). `suppliersFor(trades)` trie métier > famille > tous. `safeWebsite` n'accepte que https. Logo = favicon Google (`logoUrl`), initiale si échec (`src/components/SupplierLogo.tsx`).
+- Migration `20261222000100_supplier_directory.sql` (appliquée sur Supabase) : `suppliers.website` (https vérifié en SQL) et `suppliers.catalog_key`.
+- Écrans : `stock/directory.tsx` (recherche, « Pour mes métiers » / « Tous », Ajouter) ; `stock/suppliers.tsx` (bouton annuaire, champ site web, logos, action « Ouvrir l'app ou le site ») ; `stock/order.tsx` (option « Commander sur X (app ou site) »). Le choix du fournisseur par produit existait déjà (fiche produit).
+- Non fait : choix des fournisseurs pendant la création du compte (accessible dans Stock → Fournisseurs).
+- Scan photo : le secret ANTHROPIC_API_KEY n'est toujours pas vu par la fonction (réponse not_configured) ; en attente d'une capture de la page des secrets. Nouveaux codes d'erreur bad_key / no_credit (fonction v2 déployée).
+- Vérification Apple : tâche planifiée toutes les 2 h (trig_013xTx1YUxse5S8CptioZt2r) avec le Gmail « App » (studioyotam@), notifications push.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

@@ -5,7 +5,7 @@ export type Unit = (typeof UNITS)[number];
 export type MoveKind = 'entree' | 'sortie' | 'perte' | 'inventaire';
 export const MOVE_LABELS: Record<MoveKind, string> = { entree: 'Entrée', sortie: 'Sortie', perte: 'Perte', inventaire: 'Inventaire' };
 
-export interface Supplier { id: string; company_id: string; name: string; contact: string; phone: string; email: string; notes: string }
+export interface Supplier { id: string; company_id: string; name: string; contact: string; phone: string; email: string; notes: string; website: string; catalog_key: string | null }
 export interface StockItem {
   id: string; company_id: string; name: string; category: string; unit: Unit; quantity: number;
   min_quantity: number; par_quantity: number | null; price: number | null; supplier_id: string | null;

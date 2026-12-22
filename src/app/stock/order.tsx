@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { Stack } from 'expo-router';
 import { shareMessage } from '../../lib/share';
 import { showActionSheet } from '../../lib/dialog';
@@ -7,6 +8,7 @@ import { ProductEmoji } from '../../components/EmojiPicker';
 import { Body, Button, Card, Empty, Label, Screen } from '../../components/ui';
 import { fmtEuro, fmtNum, orderText, parseNum, toOrder, type OrderLine, type StockItem, type Supplier } from '../../lib/stock';
 import { errorMessage, supabase } from '../../lib/supabase';
+import { SupplierLogo } from '../../components/SupplierLogo';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
 import { useColors } from '../../theme';
@@ -47,7 +49,15 @@ export default function Order() {
     if (!lines.length) return Alert.alert('Commande vide', 'Indiquez au moins une quantité.');
     const text = orderText(company!.name, supplier?.contact || supplier?.name || '', lines);
     const subject = `Commande ${company!.name}`;
-    const options: { label: string; run: () => Promise<unknown> }[] = [];
+    const options: { label: string; run: () => Promise<unknown>; done?: string }[] = [];
+    if (supplier?.website) options.push({
+      label: `Commander sur ${supplier.name} (app ou site)`,
+      run: async () => {
+        await Clipboard.setStringAsync(lines.map((l) => `${fmtNum(l.qty)} ${l.unit} ${l.name}`).join('\n'));
+        await Linking.openURL(supplier.website);
+      },
+      done: `Votre liste a été copiée : chez ${supplier.name}, cherchez chaque produit ou collez la liste dans le panier ou les notes de commande.`,
+    });
     if (supplier?.email) options.push({ label: `E-mail à ${supplier.email}`, run: () => Linking.openURL(`mailto:${supplier.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`) });
     if (supplier?.phone) options.push({ label: `SMS au ${supplier.phone}`, run: () => Linking.openURL(`sms:${supplier.phone.replace(/[^+\d]/g, '')}&body=${encodeURIComponent(text)}`) });
     options.push({ label: 'WhatsApp, Messages, autre…', run: () => shareMessage(text) });
@@ -57,10 +67,10 @@ export default function Order() {
         const o = options[k];
         if (!o) return;
         await o.run();
-        if (!manage) return;
+        if (!manage) { if (o.done) Alert.alert('Liste copiée', o.done); return; }
         const { error } = await supabase.from('purchase_orders').insert({ company_id: company!.id, supplier_id: supplier?.id ?? null, lines });
         if (error) Alert.alert('Erreur', errorMessage(error));
-        else Alert.alert('Commande enregistrée', 'Retrouvez-la dans « Bons de commande ». À la livraison, marquez-la reçue : le stock sera mis à jour.');
+        else Alert.alert('Commande enregistrée', `${o.done ? `${o.done}\n\n` : ''}Retrouvez-la dans « Bons de commande ». À la livraison, marquez-la reçue : le stock sera mis à jour.`);
       });
   }
 
@@ -73,7 +83,10 @@ export default function Order() {
         const total = lines.reduce((s, l) => s + (l.price ?? 0) * l.qty, 0);
         return (
           <View key={supplier?.id ?? 'none'} style={{ gap: 8 }}>
-            <Label>{supplier?.name ?? 'Sans fournisseur'}</Label>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {supplier ? <SupplierLogo name={supplier.name} site={supplier.website} size={26} /> : null}
+              <Label>{supplier?.name ?? 'Sans fournisseur'}</Label>
+            </View>
             <Card style={{ gap: 10 }}>
               {items.map((i) => (
                 <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

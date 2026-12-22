@@ -13,7 +13,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/ops\/temperatures/, 'Températures'], [/^\/ops\/checklists/, 'Check-lists'], [/^\/ops\/dlc/, 'Traçabilité et DLC'],
   [/^\/ops\/planning/, 'Planning'], [/^\/ops/, 'Opérations'],
   [/^\/stock\/inventory/, 'Inventaire'], [/^\/stock\/scan/, 'Scanner le stock'], [/^\/stock\/orders/, 'Bons de commande'], [/^\/stock\/order/, 'Liste de commande'],
-  [/^\/stock\/suppliers/, 'Fournisseurs'], [/^\/stock\/item/, 'Produit'], [/^\/stock\/./, 'Produit'], [/^\/stock/, 'Stock'],
+  [/^\/stock\/suppliers/, 'Fournisseurs'], [/^\/stock\/directory/, 'Annuaire des fournisseurs'], [/^\/stock\/item/, 'Produit'], [/^\/stock\/./, 'Produit'], [/^\/stock/, 'Stock'],
   [/^\/rh\/pointage/, 'Pointage'], [/^\/rh\/conges/, 'Congés et absences'], [/^\/rh\/heures-sup/, 'Heures sup'],
   [/^\/admin\/company/, 'Entreprise'], [/^\/admin\/members/, 'Membres'], [/^\/admin\/invitations/, "Codes d'invitation"],
   [/^\/admin\/subscription/, 'Abonnement'], [/^\/admin\/reports/, 'Messages signalés'], [/^\/blocked/, 'Membres bloqués'], [/^\/privacy/, 'Confidentialité'], [/^\/support/, 'Assistance'],
