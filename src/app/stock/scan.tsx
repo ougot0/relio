@@ -20,6 +20,8 @@ const ERRORS: Record<string, string> = {
   unreadable: 'La photo n\'a pas pu être lue. Réessayez avec une photo plus nette et bien cadrée.',
   too_large: 'La photo est trop lourde.',
   busy: 'Le service est très sollicité. Réessayez dans une minute.',
+  bad_key: 'La clé du service d\'analyse est refusée. Vérifiez-la dans Supabase.',
+  no_credit: 'Le crédit du service d\'analyse est épuisé.',
 };
 
 /** Scan photo : bon de livraison, facture ou étagère → produits et quantités ajoutés au stock. */

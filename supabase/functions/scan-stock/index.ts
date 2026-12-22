@@ -90,7 +90,8 @@ Deno.serve(async (req) => {
     return json(JSON.parse(text));
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json({ error: 'busy' }, 429);
-    if (e instanceof Anthropic.AuthenticationError) return json({ error: 'not_configured' }, 503);
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return json({ error: 'bad_key' }, 503);
+    if (e instanceof Anthropic.BadRequestError && /credit/i.test(e.message)) return json({ error: 'no_credit' }, 402);
     if (e instanceof SyntaxError) return json({ error: 'unreadable' }, 422);
     console.error(e);
     return json({ error: 'failed' }, 502);
