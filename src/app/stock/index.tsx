@@ -76,6 +76,7 @@ export default function Stock() {
         <View style={{ flex: 1 }}><Button icon="cart-outline" title={`Commander${reorder.length ? ` (${reorder.length})` : ''}`} onPress={() => router.push('/stock/order')} /></View>
         <View style={{ flex: 1 }}><Button variant="secondary" icon="clipboard-outline" title="Inventaire" onPress={() => router.push('/stock/inventory')} /></View>
       </View>
+      {manage ? <Row icon="scan-outline" title="Scanner une livraison" subtitle="Photo d'un bon, d'une facture ou d'une étagère" onPress={() => router.push('/stock/scan')} /> : null}
       <Row icon="receipt-outline" title="Bons de commande" subtitle="Suivi des commandes et réception" onPress={() => router.push('/stock/orders')} />
       <Row icon="people-outline" title="Fournisseurs" subtitle="Contacts, appel, e-mail" onPress={() => router.push('/stock/suppliers')} />
 

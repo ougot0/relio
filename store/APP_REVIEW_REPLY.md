@@ -30,6 +30,7 @@ To test employee onboarding: create a new account with "Je suis un employé" and
 
 **4. External services**
 - Supabase (hosted in the EU): authentication, database, file storage, real-time sync.
+- Anthropic Claude API (server-side, optional): reads a photo of a delivery note or shelf to suggest stock quantities; the manager reviews every line before anything is saved.
 - Sign in with Apple and Google Sign-In: optional sign-in methods.
 - Apple Push Notification service via Expo: notifications.
 - Optional: users can connect their own Claude account (Anthropic) through an OAuth connector, so that Claude can read or create content in their workspace at the user's explicit request. The app itself does not generate AI content.

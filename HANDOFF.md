@@ -363,6 +363,22 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Pour suivre : https://expo.dev/accounts/yotam27/projects/relio/builds ; ensuite l'app arrive dans TestFlight.
 - L'envoi non interactif suppose que la clé App Store Connect est stockée chez EAS (créée lors des envois précédents). Si l'envoi échoue, il faut lancer une fois `npx eas-cli submit -p ios` sur le PC.
 
+
+## 6 octodecies. Scan photo du stock (22/12/2026)
+- Demande : « ça scanne la photo et ça voit tous les produits et les quantités… et que ça ajoute au stock ».
+- Stock → « Scanner une livraison » (responsables, permission `ops_manage`) → écran `src/app/stock/scan.tsx` :
+  photo (appareil ou galerie, marche aussi sur le web), redimensionnée à 1568 px (expo-image-manipulator, **nouveau module natif → nouveau build requis**),
+  liste modifiable (nom, quantité, unité, prix facultatif, case à cocher, « Ajouter à <article existant> » ou « Nouveau produit »),
+  puis « Ajouter au stock » : crée les nouveaux articles, ajoute un mouvement « entrée » (note « Scan photo »), renseigne le prix s'il manquait.
+- Logique pure testée : `src/lib/stockScan.ts` (`matchItem`, `toScanLines`), tests `__tests__/stockScan.test.ts`.
+- Serveur : Edge Function `scan-stock` (`supabase/functions/scan-stock/index.ts`, déployée, verify_jwt) : vérifie `has_perm(ops_manage)` avec le JWT de l'utilisateur,
+  envoie la photo + la liste des articles existants à l'API Claude (modèle `claude-opus-5-6`, sortie JSON imposée par schéma, repli serveur `fallbacks: default`).
+- **À faire par l'utilisateur (clé payante, jamais dans la discussion)** : créer une clé API sur https://platform.claude.com (Settings → API keys, ajouter un moyen de paiement),
+  puis Supabase → Edge Functions → Secrets → ajouter `ANTHROPIC_API_KEY`. Sans clé, l'app affiche « Le scan photo n'est pas encore activé ». Vérifié : la fonction répond bien `not_configured` en prod.
+- Coût indicatif : quelques centimes par photo. Opus 5.6 implique une rétention des données de 30 jours chez Anthropic.
+- Confidentialité (`privacy.tsx`) et réponse Apple (`store/APP_REVIEW_REPLY.md`, point 4) mentionnent Anthropic.
+- Build iPhone : le workflow GitHub `ios-build.yml` du commit 51b436a a réussi (EAS lancé + envoi TestFlight auto). Ce commit contient `[ios]` → nouveau build.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

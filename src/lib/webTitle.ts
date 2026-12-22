@@ -12,7 +12,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/search/, 'Recherche'], [/^\/notifications/, 'Notifications'], [/^\/profile/, 'Profil'],
   [/^\/ops\/temperatures/, 'Températures'], [/^\/ops\/checklists/, 'Check-lists'], [/^\/ops\/dlc/, 'Traçabilité et DLC'],
   [/^\/ops\/planning/, 'Planning'], [/^\/ops/, 'Opérations'],
-  [/^\/stock\/inventory/, 'Inventaire'], [/^\/stock\/orders/, 'Bons de commande'], [/^\/stock\/order/, 'Liste de commande'],
+  [/^\/stock\/inventory/, 'Inventaire'], [/^\/stock\/scan/, 'Scanner le stock'], [/^\/stock\/orders/, 'Bons de commande'], [/^\/stock\/order/, 'Liste de commande'],
   [/^\/stock\/suppliers/, 'Fournisseurs'], [/^\/stock\/item/, 'Produit'], [/^\/stock\/./, 'Produit'], [/^\/stock/, 'Stock'],
   [/^\/rh\/pointage/, 'Pointage'], [/^\/rh\/conges/, 'Congés et absences'], [/^\/rh\/heures-sup/, 'Heures sup'],
   [/^\/admin\/company/, 'Entreprise'], [/^\/admin\/members/, 'Membres'], [/^\/admin\/invitations/, "Codes d'invitation"],
