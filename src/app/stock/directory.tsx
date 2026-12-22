@@ -4,7 +4,7 @@ import { Alert, Linking, View } from 'react-native';
 import { SupplierLogo } from '../../components/SupplierLogo';
 import { Body, Button, Card, Chip, Empty, Input, Screen } from '../../components/ui';
 import type { Supplier } from '../../lib/stock';
-import { SUPPLIER_CATALOG, catalogUrl, suppliersFor, type CatalogSupplier } from '../../lib/supplierCatalog';
+import { SUPPLIER_CATALOG, TAG_LABELS, catalogUrl, suppliersFor, type CatalogSupplier, type SupplierTag } from '../../lib/supplierCatalog';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { useLive } from '../../lib/useLive';
 import { useCompany } from '../../providers/CompanyProvider';
@@ -17,6 +17,7 @@ export default function Directory() {
   const manage = can('ops_manage');
   const [q, setQ] = useState('');
   const [all, setAll] = useState(false);
+  const [tag, setTag] = useState<SupplierTag | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { data: mine } = useLive(async () => {
     const { data } = await supabase.from('suppliers').select('id, catalog_key').eq('company_id', company!.id);
@@ -25,10 +26,11 @@ export default function Directory() {
   const added = new Set((mine ?? []).map((s) => s.catalog_key).filter(Boolean));
 
   const list = useMemo(() => {
-    const base = all ? [...SUPPLIER_CATALOG].sort((a, b) => a.name.localeCompare(b.name, 'fr')) : suppliersFor(company?.trades ?? []);
+    let base = all || tag ? [...SUPPLIER_CATALOG].sort((a, b) => a.name.localeCompare(b.name, 'fr')) : suppliersFor(company?.trades ?? []);
+    if (tag) base = base.filter((s) => s.tags?.includes(tag));
     const n = norm(q.trim());
     return n ? base.filter((s) => norm(`${s.name} ${s.about} ${s.domain}`).includes(n)) : base;
-  }, [all, q, company?.trades]);
+  }, [all, tag, q, company?.trades]);
 
   async function add(s: CatalogSupplier) {
     setBusy(s.key);
@@ -42,8 +44,13 @@ export default function Directory() {
       <Stack.Screen options={{ title: 'Annuaire des fournisseurs' }} />
       <Input placeholder="Rechercher : Metro, chocolat, plomberie…" value={q} onChangeText={setQ} autoCorrect={false} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Chip label="Pour mes métiers" active={!all} onPress={() => setAll(false)} />
-        <Chip label={`Tous (${SUPPLIER_CATALOG.length})`} active={all} onPress={() => setAll(true)} />
+        <Chip label="Pour mes métiers" active={!all && !tag} onPress={() => { setAll(false); setTag(null); }} />
+        <Chip label={`Tous (${SUPPLIER_CATALOG.length})`} active={all && !tag} onPress={() => { setAll(true); setTag(null); }} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(TAG_LABELS) as SupplierTag[]).map((t) => (
+          <Chip key={t} label={TAG_LABELS[t]} active={tag === t} onPress={() => setTag(tag === t ? null : t)} />
+        ))}
       </View>
       <Body muted style={{ fontSize: 13 }}>
         Ajoutez vos fournisseurs, puis choisissez-en un pour chaque produit. « Commander » copie votre liste et ouvre l'app du fournisseur si elle est installée, sinon son site.
@@ -53,7 +60,7 @@ export default function Directory() {
           <SupplierLogo name={s.name} site={s.domain} size={44} />
           <View style={{ flex: 1, gap: 2 }}>
             <Body style={{ fontWeight: '600', fontSize: 16 }}>{s.name}</Body>
-            <Body muted style={{ fontSize: 13 }}>{s.about}</Body>
+            <Body muted style={{ fontSize: 13 }}>{s.about}{s.tags?.length ? ` · ${s.tags.map((t) => TAG_LABELS[t]).join(', ')}` : ''}</Body>
           </View>
           {manage ? (added.has(s.key)
             ? <Body muted style={{ fontSize: 13 }}>Ajouté ✓</Body>

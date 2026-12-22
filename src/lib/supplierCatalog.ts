@@ -6,10 +6,16 @@ import { TRADES, type TradeFamily } from '../trades';
  * Aucune intégration de panier : « Commander » copie la liste puis ouvre
  * l'adresse du fournisseur (l'app s'ouvre si elle est installée et gère ce lien).
  */
-export interface CatalogSupplier { key: string; name: string; domain: string; about: string; for: string[] }
+export type SupplierTag = 'casher' | 'halal' | 'bio' | 'italien' | 'asiatique' | 'emballage';
+export const TAG_LABELS: Record<SupplierTag, string> = {
+  casher: 'Casher', halal: 'Halal', bio: 'Bio', italien: 'Italien', asiatique: 'Asiatique', emballage: 'Emballages',
+};
+export interface CatalogSupplier { key: string; name: string; domain: string; about: string; for: string[]; tags?: SupplierTag[] }
 
 const S = (key: string, name: string, domain: string, about: string, ...forWhom: string[]): CatalogSupplier =>
   ({ key, name, domain, about, for: forWhom });
+
+const T = (s: CatalogSupplier, ...tags: SupplierTag[]): CatalogSupplier => ({ ...s, tags });
 
 const FOOD = 'alimentation';
 const PASTRY = ['patissier', 'boulanger', 'chocolatier', 'glacier', 'traiteur'];
@@ -49,7 +55,25 @@ export const SUPPLIER_CATALOG: CatalogSupplier[] = [
   S('chomette', 'Chomette', 'chomette.com', 'Art de la table et matériel de restauration', ...KITCHEN, 'barman', 'patissier'),
   S('nisbets', 'Nisbets', 'nisbets.fr', 'Matériel de cuisine professionnelle', ...KITCHEN, 'barman', ...PASTRY),
   S('bragard', 'Bragard', 'bragard.com', 'Tenues de cuisine et de service', ...KITCHEN, ...PASTRY, 'boucher', 'barman'),
-  S('raja', 'Raja', 'raja.fr', 'Emballages et fournitures', '*'),
+  T(S('raja', 'Raja', 'raja.fr', 'Emballages et fournitures', '*'), 'emballage'),
+  T(S('emballagefute', 'Emballage Futé', 'emballagefute.com', 'Boîtes à gâteaux, sacs et emballages de boulangerie', ...PASTRY, 'cuisinier', 'pizzaiolo', 'epicier'), 'emballage'),
+  T(S('monemballage', 'Mon Emballage', 'mon-emballage.com', 'Emballages alimentaires et vente à emporter', FOOD, 'commerce'), 'emballage'),
+  S('gammedeschefs', 'Gamme des Chefs', 'gammedeschefs.com', 'Surgelés et traiteur haut de gamme (Rungis)', ...KITCHEN, ...PASTRY),
+  S('monin', 'Monin', 'monin.fr', 'Sirops, sauces et purées pour bars et coffee shops', ...DRINKS, 'glacier', 'patissier'),
+  S('lavazza', 'Lavazza', 'lavazza.fr', 'Café et machines pour les pros', ...DRINKS, 'boulanger', 'patissier'),
+  S('illy', 'illy', 'illy.com', 'Café et équipement pour bars et restaurants', ...DRINKS),
+  S('nespressopro', 'Nespresso Professional', 'nespresso.com', 'Café en capsules et machines pour entreprises', ...DRINKS, 'commerce', 'services', 'coiffeur', 'estheticien'),
+  S('routin1883', '1883 Maison Routin', '1883.com', 'Sirops pour bartenders et baristas', ...DRINKS),
+  // Spécialités : casher, halal, bio, cuisines du monde
+  T(S('dkmarket', 'DK Market', 'dkmarket.fr', 'Épicerie fine casher, livraison France et Europe', FOOD), 'casher'),
+  T(S('miamland', 'Miamland', 'miamland.com', 'Grossiste en ligne avec un rayon casher', FOOD), 'casher', 'halal'),
+  T(S('houra', 'Houra', 'houra.fr', 'Rayons casher et halal livrés', FOOD), 'casher', 'halal'),
+  T(S('nasrya', 'Nasrya', 'nasrya.fr', 'Viandes halal pour la restauration (Île-de-France)', 'boucher', 'cuisinier', 'traiteur', 'pizzaiolo'), 'halal'),
+  T(S('relaisvert', 'Relais Vert', 'relais-vert.com', 'Grossiste 100 % bio : frais, surgelé, épicerie, vins', FOOD), 'bio'),
+  T(S('pronatura', 'Pronatura', 'pronatura.com', 'Fruits et légumes bio', FOOD), 'bio'),
+  T(S('scal', 'SCAL', 'scal.fr', 'Farines italiennes, pâtons et produits pour pizzerias', 'pizzaiolo', 'cuisinier', 'traiteur'), 'italien'),
+  T(S('tangfreres', 'Tang Frères', 'tangfreres.fr', 'Épicerie asiatique et produits du monde', 'cuisinier', 'traiteur', 'epicier'), 'asiatique'),
+  T(S('kawa', 'Kawa CHR', 'chr.kawa.fr', 'Matériel pour la restauration asiatique', 'cuisinier', 'traiteur', 'hotellerie'), 'asiatique'),
   // Beauté
   S('produo', 'Pro-Duo', 'pro-duo.fr', 'Grossiste coiffure et esthétique', ...HAIR, 'estheticien'),
   S('gouiran', 'Gouiran Beauté', 'gouiran-beaute.com', 'Coiffure, barbier et esthétique : 15 000 références', ...HAIR, 'estheticien'),
@@ -60,6 +84,8 @@ export const SUPPLIER_CATALOG: CatalogSupplier[] = [
   S('dimepar', 'Dimepar', 'dimepar.com', 'Produits, matériel et mobilier coiffure et esthétique', ...HAIR, 'estheticien'),
   S('peggysage', 'Peggy Sage', 'peggysage.com', 'Ongles, soins et maquillage pour les instituts', 'estheticien'),
   S('tattoostock', 'Tattoo Stock Supplies', 'tattoostocksupplies.com', 'Matériel de tatouage', 'tatoueur'),
+  S('jesuiscoiffeur', 'Jesuiscoiffeur.com', 'jesuiscoiffeur.com', 'Produits de coiffure et d\'esthétique pour les pros', ...HAIR, 'estheticien'),
+  S('nordictattoo', 'Nordic Tattoo Supplies', 'nordictattoosupplies.com', 'Encres, aiguilles et accessoires de tatouage', 'tatoueur'),
   S('tattoox', 'Tattoox Shop', 'shop.tattoox.com', 'Machines, encres et aiguilles de tatouage', 'tatoueur'),
   S('sodif', 'Sodif', 'sodif-fleurs.fr', 'Grossiste en fleurs pour fleuristes', 'fleuriste'),
   S('florset', 'Flor Set', 'florset.com', 'Fournitures pour fleuristes', 'fleuriste'),
@@ -92,6 +118,9 @@ export const SUPPLIER_CATALOG: CatalogSupplier[] = [
   S('autodistribution', 'Autodistribution', 'autodistribution.fr', 'Pièces auto, 350 magasins', 'garagiste'),
   S('misterauto', 'Mister-Auto', 'mister-auto.com', 'Pièces auto en ligne', 'garagiste'),
   S('oscaro', 'Oscaro', 'oscaro.com', 'Pièces auto en ligne', 'garagiste'),
+  S('trodo', 'Trodo', 'trodo.fr', 'Pièces et accessoires auto en ligne', 'garagiste'),
+  S('piecesetpneus', 'Pièces et Pneus', 'piecesetpneus.com', 'Pièces auto, pneus et outillage', 'garagiste'),
+  S('cartercash', 'Carter-Cash', 'carter-cash.com', 'Pièces auto, retrait en 1 h', 'garagiste'),
   S('facom', 'Facom', 'facom.fr', 'Outillage professionnel', 'garagiste', ...BUILD),
   // Services, commerce, fournitures
   S('arsilom', 'Arsilom', 'arsilom.com', 'Produits d\'entretien professionnels', 'nettoyage', 'hotellerie', 'aide_domicile'),
@@ -103,7 +132,10 @@ export const SUPPLIER_CATALOG: CatalogSupplier[] = [
 ];
 
 /** Adresse ouverte par « Commander » (l'app du fournisseur la prend si elle est installée). */
-export const catalogUrl = (s: CatalogSupplier) => `https://${s.key === 'amazonbusiness' ? 'business.amazon.fr' : `www.${s.domain}`.replace('www.shop.', 'shop.')}`;
+export function catalogUrl(s: CatalogSupplier): string {
+  if (s.key === 'amazonbusiness') return 'https://business.amazon.fr';
+  return `https://${s.domain.split('.').length > 2 ? s.domain : `www.${s.domain}`}`;
+}
 
 /** Logo (favicon du site) pour une adresse ou un domaine. */
 export function logoUrl(site: string): string | null {
