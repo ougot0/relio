@@ -387,7 +387,7 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - `src/lib/supplierCatalog.ts` : ~75 fournisseurs réels (Metro, Promocash, Transgourmet, Sysco, Pomona…, Valrhona, Cacao Barry, Disgroup By'VF, France Boissons, coiffure : Pro-Duo, Gouiran…, bâtiment : Cedeo, Téréva, Rexel, Point.P…, garage, nettoyage, fournitures). `suppliersFor(trades)` trie métier > famille > tous. `safeWebsite` n'accepte que https. Logo = favicon Google (`logoUrl`), initiale si échec (`src/components/SupplierLogo.tsx`).
 - Migration `20261222000100_supplier_directory.sql` (appliquée sur Supabase) : `suppliers.website` (https vérifié en SQL) et `suppliers.catalog_key`.
 - Écrans : `stock/directory.tsx` (recherche, « Pour mes métiers » / « Tous », Ajouter) ; `stock/suppliers.tsx` (bouton annuaire, champ site web, logos, action « Ouvrir l'app ou le site ») ; `stock/order.tsx` (option « Commander sur X (app ou site) »). Le choix du fournisseur par produit existait déjà (fiche produit).
-- Non fait : choix des fournisseurs pendant la création du compte (accessible dans Stock → Fournisseurs).
+- Création du compte : choix facultatif de fournisseurs (`src/components/SupplierPicker.tsx`, 18 premiers de `suppliersFor`), insérés dans `suppliers` après `create_company`.
 - Scan photo : le secret ANTHROPIC_API_KEY n'est toujours pas vu par la fonction (réponse not_configured) ; en attente d'une capture de la page des secrets. Nouveaux codes d'erreur bad_key / no_credit (fonction v2 déployée).
 - Vérification Apple : tâche planifiée toutes les 2 h (trig_013xTx1YUxse5S8CptioZt2r) avec le Gmail « App » (studioyotam@), notifications push.
 
