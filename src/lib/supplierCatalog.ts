@@ -28,6 +28,8 @@ const BUILD = ['macon', 'carreleur', 'couvreur', 'menuisier', 'peintre', 'plombi
 export const SUPPLIER_CATALOG: CatalogSupplier[] = [
   // Alimentation & restauration : généralistes
   S('metro', 'Metro', 'metro.fr', 'Grossiste alimentaire et non alimentaire pour les pros', FOOD, 'hotellerie', 'commerce'),
+  S('foodflow', 'FoodFlow', 'foodflow.com', 'Grossiste alimentaire avec app : commande avant minuit, livré le lendemain (IDF, Hauts-de-France, Lyon, Bruxelles)', FOOD, 'hotellerie'),
+  S('foodomarket', 'Foodomarket', 'foodomarket.com', 'Plateforme de commande auprès de fournisseurs alimentaires', FOOD, 'hotellerie'),
   S('promocash', 'Promocash', 'promocash.com', 'Cash & carry pour la restauration et les commerces', FOOD, 'hotellerie', 'commerce'),
   S('transgourmet', 'Transgourmet', 'transgourmet.fr', 'Livraison alimentaire pour la restauration', FOOD, 'hotellerie'),
   S('sysco', 'Sysco France', 'sysco.fr', 'Produits frais, surgelés et épicerie livrés', FOOD, 'hotellerie'),
