@@ -379,6 +379,8 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Confidentialité (`privacy.tsx`) et réponse Apple (`store/APP_REVIEW_REPLY.md`, point 4) mentionnent Anthropic.
 - Build iPhone : le workflow GitHub `ios-build.yml` du commit 51b436a a réussi (EAS lancé + envoi TestFlight auto). Ce commit contient `[ios]` → nouveau build.
 
+- **22/12/2026 15:27 : renvoyé à Apple.** Version 1.0 renommée 1.1.0, build **1.1.0 (8)** (avec scan photo), compte démo + texte anglais dans « Remarques » et en réponse au message d'Apple ; vidéo envoyée en lien iCloud (le téléversement du fichier bloquait en 5G). État : « En attente de vérification ». Prochaine étape : attendre la réponse d'Apple (24–48 h).
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
