@@ -28,7 +28,8 @@ const PAGE = 50;
 
 function Conversation() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
-  const { company, member, memberName, can } = useCompany();
+  const { company, member, memberName, can, membership } = useCompany();
+  const moderator = membership?.role === 'dirigeant' || membership?.role === 'responsable';
   const { session } = useAuth();
   const uid = session!.user.id;
   const c = useColors();
@@ -140,7 +141,9 @@ function Conversation() {
   function actions(m: Message) {
     const opts = ['Répondre'];
     if (can('messages_pin')) opts.push(m.pinned ? 'Désépingler' : 'Épingler');
-    if (m.author_id === uid) opts.push('Supprimer');
+    const other = m.author_id !== uid;
+    if (other) opts.push('Signaler', `Bloquer ${memberName(m.author_id)}`);
+    if (!other || moderator) opts.push('Supprimer');
     opts.push('Annuler');
     showActionSheet(
       { options: opts, cancelButtonIndex: opts.length - 1, destructiveButtonIndex: opts.indexOf('Supprimer') },
@@ -151,9 +154,32 @@ function Conversation() {
           const { error } = await supabase.from('messages').update({ pinned: !m.pinned }).eq('id', m.id);
           if (error) Alert.alert('Erreur', errorMessage(error));
         }
-        if (o === 'Supprimer') await supabase.from('messages').delete().eq('id', m.id);
+        if (o === 'Supprimer') await supabase.from('messages').delete().eq('id', m.id).then(() => load());
+        if (o === 'Signaler') report(m);
+        if (o?.startsWith('Bloquer ')) block(m.author_id);
       },
     );
+  }
+
+  function report(m: Message) {
+    const reasons = ['Contenu offensant', 'Harcèlement', 'Spam', 'Autre', 'Annuler'];
+    showActionSheet({ title: 'Pourquoi signaler ce message ?', options: reasons, cancelButtonIndex: reasons.length - 1 }, async (i) => {
+      if (i === reasons.length - 1) return;
+      const { error } = await supabase.from('content_reports').insert({ company_id: m.company_id, message_id: m.id, reason: reasons[i] });
+      if (error) return Alert.alert('Erreur', errorMessage(error));
+      Alert.alert('Merci', 'Le message a été signalé au dirigeant et aux responsables, qui vont l\'examiner.');
+    });
+  }
+
+  function block(user: string) {
+    Alert.alert(`Bloquer ${memberName(user)} ?`, 'Vous ne verrez plus ses messages. Vous pourrez le débloquer dans Profil › Membres bloqués.', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Bloquer', style: 'destructive', onPress: async () => {
+        const { error } = await supabase.from('user_blocks').insert({ company_id: company!.id, blocked_id: user });
+        if (error && !/duplicate/i.test(error.message)) return Alert.alert('Erreur', errorMessage(error));
+        await load();
+      } },
+    ]);
   }
 
   async function loadMore() {

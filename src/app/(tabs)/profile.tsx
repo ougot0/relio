@@ -67,6 +67,7 @@ export default function ProfileTab() {
 
       {isBoss || membership?.role === 'responsable' ? <Label>Administration</Label> : null}
       {isBoss || membership?.role === 'responsable' ? <Row icon="people-outline" title="Membres et autorisations" onPress={() => router.push('/admin/members')} /> : null}
+      {isBoss || membership?.role === 'responsable' ? <Row icon="flag-outline" title="Messages signalés" onPress={() => router.push('/admin/reports')} /> : null}
       {isBoss ? (
         <>
           <Row icon="key-outline" title="Codes d'invitation" onPress={() => router.push('/admin/invitations')} />
@@ -84,6 +85,7 @@ export default function ProfileTab() {
 
       <Label>Compte</Label>
       <Row icon="mail-outline" title={session?.user.email ?? ''} />
+      <Row icon="hand-left-outline" title="Membres bloqués" onPress={() => router.push('/blocked')} />
       {!isBoss ? <Button variant="danger" title="Quitter l'entreprise" onPress={leave} /> : null}
       <Button variant="secondary" title="Se déconnecter" onPress={signOut} />
       <Row icon="shield-checkmark-outline" title="Confidentialité" onPress={() => router.push('/privacy')} />

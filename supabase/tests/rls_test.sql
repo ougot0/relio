@@ -139,6 +139,30 @@ select _check((select pinned from messages limit 1), 'responsable épingle');
 select _fails($$update messages set body = 'modifié'$$, 'contenu immuable');
 insert into channels (company_id, name, created_by) select v::uuid, 'Salle', auth.uid() from ctx where k='A';
 
+-- ── Modération : signalement et blocage
+select _as('a0000000-0000-0000-0000-000000000001');
+insert into messages (company_id, channel_id, body) select c.company_id, c.id, 'Message à signaler' from channels c where c.is_general;
+select _as('a0000000-0000-0000-0000-000000000002');
+insert into content_reports (company_id, message_id, reason)
+  select company_id, id, 'Insultant' from messages where body = 'Message à signaler';
+select _check((select reported_user = 'a0000000-0000-0000-0000-000000000001' and excerpt = 'Message à signaler' from content_reports), 'signalement : auteur et extrait remplis');
+update content_reports set status = 'traite';
+select _check((select status = 'ouvert' from content_reports), 'employé ne traite pas un signalement');
+insert into user_blocks (company_id, blocked_id) select v::uuid, 'a0000000-0000-0000-0000-000000000001' from ctx where k='A';
+select _check((select count(*) = 0 from messages where author_id = 'a0000000-0000-0000-0000-000000000001'), 'messages du membre bloqué masqués');
+select _fails($$insert into user_blocks (company_id, blocked_id) select v::uuid, 'b0000000-0000-0000-0000-000000000001' from ctx where k='A'$$, 'bloquer un non-membre');
+delete from user_blocks;
+select _check((select count(*) >= 1 from messages where author_id = 'a0000000-0000-0000-0000-000000000001'), 'débloquer : messages visibles');
+select _as('a0000000-0000-0000-0000-000000000003');
+select _check((select count(*) = 1 from notifications where kind = 'report'), 'responsable notifié du signalement');
+update content_reports set status = 'traite';
+select _check((select status = 'traite' and handled_by = 'a0000000-0000-0000-0000-000000000003' from content_reports), 'responsable traite le signalement');
+delete from messages where body = 'Message à signaler';
+select _check((select count(*) = 0 from messages where body = 'Message à signaler'), 'responsable supprime le message signalé');
+select _as('b0000000-0000-0000-0000-000000000001');
+select _check((select count(*) = 0 from content_reports), 'signalements isolés entre entreprises');
+select _as('a0000000-0000-0000-0000-000000000003');
+
 -- ── Tâches et transmissions
 with x as (insert into tasks (company_id, title, priority, assignee_id)
   select v::uuid, 'Inventaire chambre froide', 'haute', 'a0000000-0000-0000-0000-000000000002' from ctx where k='A' returning id) insert into ctx select 'task', id from x;

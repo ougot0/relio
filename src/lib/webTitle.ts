@@ -16,7 +16,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/stock\/suppliers/, 'Fournisseurs'], [/^\/stock\/item/, 'Produit'], [/^\/stock\/./, 'Produit'], [/^\/stock/, 'Stock'],
   [/^\/rh\/pointage/, 'Pointage'], [/^\/rh\/conges/, 'Congés et absences'], [/^\/rh\/heures-sup/, 'Heures sup'],
   [/^\/admin\/company/, 'Entreprise'], [/^\/admin\/members/, 'Membres'], [/^\/admin\/invitations/, "Codes d'invitation"],
-  [/^\/admin\/subscription/, 'Abonnement'], [/^\/privacy/, 'Confidentialité'], [/^\/support/, 'Assistance'],
+  [/^\/admin\/subscription/, 'Abonnement'], [/^\/admin\/reports/, 'Messages signalés'], [/^\/blocked/, 'Membres bloqués'], [/^\/privacy/, 'Confidentialité'], [/^\/support/, 'Assistance'],
   [/^\/orders\/edit/, 'Commande client'], [/^\/orders\/./, 'Commande client'], [/^\/orders/, 'Commandes clients'],
   [/^\/program/, 'Programme'],
   [/^\/oauth/, 'Autoriser Claude'], [/^\/reset-password/, 'Nouveau mot de passe'], [/^\/auth-callback/, 'Connexion'],

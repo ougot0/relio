@@ -337,6 +337,26 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - L'environnement cloud « relio » autorise maintenant `relio.expo.app`, pour les tests du site.
 - Si un fournisseur n'est pas encore activé, l'app affiche « Cette méthode de connexion n'est pas encore activée. Utilisez votre e-mail. »
 
+## 6 sedecies. Apple : demande d'informations (règle 2.1) et modération (règle 1.2)
+- Le 22/12/2026, Apple a demandé, pour la version 1.0 : une vidéo de l'app sur iPhone, la description de l'app, les accès, les services externes, les différences régionales, le secteur réglementé et les achats intégrés. Apple cite aussi les mécanismes de signalement et de blocage, obligatoires dans une app où les utilisateurs publient du contenu.
+- **Modération ajoutée** :
+  - migration `20261221001500_moderation.sql`, appliquée en prod sous le nom `moderation` ;
+  - table `content_reports` : l'extrait et l'auteur sont remplis par trigger, le dirigeant et les responsables sont notifiés (kind `report`), seuls eux peuvent changer le statut ;
+  - table `user_blocks` : la politique `messages_read` masque côté serveur les messages des membres bloqués ;
+  - `messages_delete` : le dirigeant et les responsables (`is_moderator()`) peuvent supprimer un message ;
+  - tests base de données ajoutés.
+- **App** :
+  - appui long sur un message → Signaler (motif) / Bloquer X / Supprimer (pour l'auteur ou un modérateur) ;
+  - écrans `admin/reports.tsx` (Profil → Messages signalés) et `blocked.tsx` (Profil → Membres bloqués) ;
+  - section « Règles d'utilisation » dans la politique de confidentialité, et une ligne d'acceptation des règles sur l'écran de connexion.
+- **Compte démo en prod** :
+  - `demo@relio.app` (dirigeant de « Pâtisserie Démo »), avec des messages, une recette, une procédure, des tâches et le programme ;
+  - un 2e membre, `equipe.demo@relio.app` (Lucas Martin, mot de passe aléatoire inconnu), pour pouvoir signaler et bloquer ;
+  - le mot de passe démo a été donné dans la discussion, il n'est pas dans le dépôt ;
+  - une ancienne « Pâtisserie Démo » (`studioyotam+demo`) existe aussi.
+- Réponse à Apple prête en anglais : `store/APP_REVIEW_REPLY.md`.
+- **Plan** : nouveau build 1.1.0 → renommer la version App Store « 1.0 » en « 1.1.0 » et choisir ce build → vidéo sur iPhone avec ce build → répondre à Apple avec la vidéo, puis remplir les Remarques et les identifiants démo dans « Informations de vérification ».
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.

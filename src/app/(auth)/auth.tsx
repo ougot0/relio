@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, Text } from 'react-native';
 import { SocialButtons } from '../../components/SocialButtons';
 import { Body, Button, Input, Screen, Title } from '../../components/ui';
 import { errorMessage, supabase } from '../../lib/supabase';
@@ -47,6 +47,11 @@ export default function Auth() {
         <Button title={signUp ? 'Créer mon compte' : 'Se connecter'} onPress={submit} loading={busy} disabled={!email || password.length < 6} />
         <Button variant="ghost" title={signUp ? "J'ai déjà un compte" : 'Créer un compte'} onPress={() => setSignUp(!signUp)} />
         {!signUp ? <Button variant="ghost" title="Mot de passe oublié ?" onPress={forgot} /> : null}
+        <Pressable onPress={() => router.push('/privacy')} accessibilityRole="link">
+          <Body muted style={{ fontSize: 13, textAlign: 'center' }}>
+            En continuant, vous acceptez les règles d'utilisation : aucun contenu offensant ou abusif n'est toléré. <Text style={{ textDecorationLine: 'underline' }}>Lire les règles</Text>
+          </Body>
+        </Pressable>
         <Body muted style={{ fontSize: 13, textAlign: 'center' }}>
           Vos données sont stockées dans un espace privé, isolé de celui des autres entreprises.
         </Body>

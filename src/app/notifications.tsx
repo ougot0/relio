@@ -32,6 +32,7 @@ export default function Notifications() {
     if (n.kind === 'leave') router.push('/rh/conges');
     if (n.kind === 'overtime') router.push('/rh/heures-sup');
     if (n.kind === 'program') router.push('/program');
+    if (n.kind === 'report') router.push('/admin/reports');
     if (n.kind === 'order') router.push(n.ref_id ? `/orders/${n.ref_id}` : '/orders');
   }
 
