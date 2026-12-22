@@ -1,0 +1,33 @@
+# Build iPhone dans le cloud Expo (EAS) + envoi automatique à TestFlight, sans PC.
+# Se lance : à la main (onglet Actions › « Build iPhone » › Run workflow, possible depuis le téléphone)
+# ou à chaque push dont le message de commit contient [ios].
+# Secret requis : EXPO_TOKEN (déjà utilisé par le site). Certificats Apple et clé App Store Connect : stockés chez EAS.
+name: Build iPhone (TestFlight)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/intelligent-keller-w6pvrf]
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build EAS + envoi TestFlight (le build continue chez Expo)
+        run: npx eas-cli@latest build -p ios --profile production --non-interactive --auto-submit --no-wait

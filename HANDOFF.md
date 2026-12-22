@@ -357,6 +357,12 @@ Demandes : « partie stock très développée » (nom, quantité en stock, quant
 - Réponse à Apple prête en anglais : `store/APP_REVIEW_REPLY.md`.
 - **Plan** : nouveau build 1.1.0 → renommer la version App Store « 1.0 » en « 1.1.0 » et choisir ce build → vidéo sur iPhone avec ce build → répondre à Apple avec la vidéo, puis remplir les Remarques et les identifiants démo dans « Informations de vérification ».
 
+## 6 septendecies. Build iPhone sans PC (GitHub Actions)
+- `.github/workflows/ios-build.yml` : lance `eas build -p ios --profile production --non-interactive --auto-submit --no-wait` avec le secret `EXPO_TOKEN`, celui du site.
+- Il se déclenche à la main depuis l'onglet Actions de GitHub (aussi depuis le téléphone), ou à chaque push dont le message de commit contient **`[ios]`**. Claude peut donc lancer un build en poussant un commit `[ios]`.
+- Pour suivre : https://expo.dev/accounts/yotam27/projects/relio/builds ; ensuite l'app arrive dans TestFlight.
+- L'envoi non interactif suppose que la clé App Store Connect est stockée chez EAS (créée lors des envois précédents). Si l'envoi échoue, il faut lancer une fois `npx eas-cli submit -p ios` sur le PC.
+
 ## 7. Prochaines étapes (ordre conseillé)
 1. Finir l'identifiant et la fiche app sur Apple. Confirmer le bundle ID final.
 2. Créer le compte Expo, lancer `eas init`, puis le premier build iOS de développement, ensuite la production.
